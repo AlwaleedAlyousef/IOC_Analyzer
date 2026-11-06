@@ -1,0 +1,5 @@
+Review hxxps://LOGIN[.]example:8443/SignIn?Token=AbC
+DNS observed login.example and 192.0.2.10
+Repeated login.example
+Invalid address 999.0.0.1
+SHA256 AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
