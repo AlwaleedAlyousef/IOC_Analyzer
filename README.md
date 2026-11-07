@@ -1,115 +1,90 @@
-# IOC Analyzer — Step 2: Local text extraction
+# IOC Analyzer — Step 3: Offline email extraction
 
-Extract HTTP(S) URLs, domains, IPv4 addresses and MD5/SHA-1/SHA-256 candidates
-from UTF-8 plain text without API keys or network access. The existing VirusTotal
-command remains available independently.
+Evidence-first IOC triage under development. Extract observables from UTF-8 text
+and EML locally; separately retrieve existing SHA-256 file reports from VirusTotal.
+Extraction does not establish maliciousness or compromise.
 
-## Local quick start
+## Windows setup (Python 3.10+)
 
-From this folder after installing requirements using the setup below:
-
-```powershell
-.\.venv\Scripts\python.exe -m ioc_analyzer examples/message.txt --output reports/local-demo.json
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-Expected demo: **5 occurrences, 1 issue**. Expected tests: **40 passing tests**.
-For another run choose a new output filename: existing reports are never overwritten.
-
-## Evidence and normalization
-
-Each occurrence retains raw text, filename, line number and zero-based character
-start/end offsets (end-exclusive). Offsets address decoded text after UTF-8 BOM
-removal; CRLF is preserved. The report includes SHA-256 of the original file bytes.
-Repeated occurrences remain separate. A URL contains its destination host as a
-field; a nested host is not counted as another occurrence.
-
-Hostnames use lowercase IDNA/UTS46 ASCII form. Refanging supports hxxp/hxxps and
-[.], including defanged IPv4. URL path/query casing, query order, percent encoding
-and explicit ports remain intact. Normalized URLs preserve fragments; match keys
-omit fragments. Transformations are recorded. Suspicious trailing URL punctuation
-is retained with a warning instead of silently removed.
-
-## Current boundaries
-
-This is extraction, not a maliciousness verdict or completed investigation.
-No EML, HTML, CSV matching or enrichment is performed by the local command.
-Standalone IPv6 text extraction is not yet supported (the normalizer and URL host
-parser support IPv6). Single-label hosts are rejected. Candidate matching is
-heuristic: dotted filenames or email domains can be extracted, and malformed or
-unusual tokens may be missed. There is no public-suffix validation. UTF-8 input
-only, maximum 10 MiB. This test suite validates selected cases, not real-world
-precision/recall. Synthetic examples use reserved example domains/IPs.
-
-## Updating the existing repository
-
-Copy the contents of this release into the existing IOC_Analyzer repository,
-merging folders and replacing matching files. Preserve the repository's .git folder.
-Run the tests and demo before committing. Review Changes in GitHub Desktop.
-Commit message: `Add offline IOC extraction with normalization and provenance`
-Then Push origin. New code is in ioc_analyzer/, with examples/ and new tests;
-main.py and its VirusTotal tests are retained from Step 1.
-
----
-
-## VirusTotal setup and retained functionality
-
-Current scope: look up an existing SHA-256 file report. This is the first hardened
-component of the planned Evidence-First IOC Triage tool, not the full investigator.
-
-## Windows PowerShell
-Use Python 3.10 or newer, from this folder:
+From the repository root in PowerShell:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-$env:VT_API_KEY = Read-Host "VirusTotal API key" -MaskInput
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe -m ioc_analyzer examples/message.eml --output reports/email-demo.json
+```
+
+Expected: 52 passing tests; email demo: 6 occurrences, 0 issues. Counts include
+headers and repeated observations in alternative MIME bodies, not unique threats.
+Choose a fresh output name for each run: existing outputs are never overwritten.
+The local command needs no API key and performs no network requests.
+
+Text remains supported:
+
+```powershell
+.\.venv\Scripts\python.exe -m ioc_analyzer examples/message.txt --output reports/text-demo.json
+```
+
+Expected: 5 occurrences, 1 issue (an intentionally invalid IPv4 address).
+
+## Evidence model
+
+Text reports include original-file SHA-256 and raw character spans. EML reports
+include original-file SHA-256, selected decoded headers, decoded sections and an
+occurrence's section ID, context, raw text, line and start/end offsets. Offsets
+are zero-based Unicode character positions, end-exclusive, within the decoded
+section, not the original EML bytes. Section text is retained for review.
+
+MIME transfer encodings and charsets are decoded. Charset fallback is recorded
+as potentially lossy. HTML anchor href values and text segments have separate
+contexts. HTML entities are decoded. Script/style contents are skipped. HTML is
+parsed, never rendered; URLs and images are never fetched. All selected headers,
+including Authentication-Results and Received, are unverified message content.
+SPF/DKIM/DMARC validation is not performed.
+
+Normalization supports hxxp/hxxps and [.] refanging, IDNA/UTS46 hostnames,
+IPv4 and MD5/SHA-1/SHA-256 candidates. Explicit ports, path/query case, query order
+and percent escapes are retained. Fragments remain in normalized URLs but are
+omitted from match keys. Trailing URL punctuation is retained with a warning.
+
+## Boundaries
+
+Maximum input 10 MiB and maximum EML MIME parts 200. Attachments and attached
+messages are skipped with diagnostics. No attachment analysis or rendering.
+HTML extraction is not browser-equivalent: text split across tags is not joined;
+CSS visibility, relative URLs, redirects and non-anchor URL attributes are not
+resolved. Standalone IPv6 extraction is not supported (normalization and IPv6 URL
+hosts are supported). Candidate extraction is heuristic; dotted filenames can be
+false positives. No public-suffix validation. No DNS/Proxy matching or timeline
+correlation yet. Tests validate selected synthetic cases, not real-world accuracy.
+Reports contain message content: treat them as sensitive evidence.
+
+## Optional VirusTotal command
+
+Set VT_API_KEY in your environment; .env files are not loaded automatically.
+For example in PowerShell, prompt without putting the key into a command:
+
+```powershell
+$secret = Read-Host 'VirusTotal API key' -AsSecureString
+$env:VT_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password
 .\.venv\Scripts\python.exe main.py --hash YOUR_64_CHARACTER_SHA256
 ```
 
-`-MaskInput` requires PowerShell 7.1+. On Windows PowerShell 5.1 use:
+Only the hash is sent, not the file. The CLI verifies report identity, checks
+nonnegative integer statistics, and writes found/not_found JSON outcomes. A 404
+does not mean safe. Service errors print to console. No cache or retries yet.
+Use the provider under the terms applicable to your account. No live API calls
+are made by tests. --output-dir chooses the VirusTotal report directory.
 
-```powershell
-$secret = Read-Host "VirusTotal API key" -AsSecureString
-$env:VT_API_KEY = [System.Net.NetworkCredential]::new('', $secret).Password
-```
+## Installing this update
 
-Set `--output-dir path` to choose where JSON reports are written. The default is
-`reports` relative to your current working directory. No file is uploaded; the
-hash is sent to VirusTotal. `.env` files are not loaded automatically.
+The STEP3_UPDATE folder contains only changed/new files under their repository
+paths. Copy its contents into the existing repository, merging folders and
+replacing matching files. Never replace/delete the repository folder or .git.
+No files need deletion. Recreate .venv after a fresh clone, then run the commands
+above. Once tests and the demo pass, review changes in GitHub Desktop, commit:
 
-## Tests (no API key or network needed)
+Add offline EML parsing with traceable evidence
 
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-```
-
-Tests mock the HTTP boundary while using the real requests package. They verify
-identity mismatches, HTTP/network errors, malformed responses, invalid statistics,
-normalization, not-found persistence and write failures. They do not measure
-real-world detection accuracy or verify a live VirusTotal account.
-
-## Report semantics
-
-- `found`: verified file resource ID equals the requested SHA-256. Any returned
-  `attributes.sha256` must also agree. Missing identity is rejected.
-- `not_found`: HTTP 404; no existing report. This does not mean safe.
-- Statistics must contain nonnegative integers (booleans are rejected).
-- `schema_version`: 1.0. Lookup and analysis timestamps are separate UTC values.
-- Exit 0: lookup outcome saved, including not_found. Exit 1: input, service,
-  response-validation or save error. Argparse usage errors exit 2.
-- HTTP redirects are rejected rather than forwarding the API key.
-
-## Limits and next steps
-
-VirusTotal errors currently print to the console rather than producing JSON.
-Retries, cache, EML parsing, log matching and other providers remain future work. The planned local analysis must remain useful without APIs.
-The dependency pins originate from the uploaded project. Use each external
-service only under the terms applicable to your account and usage.
-
-## Changes from the uploaded original
-
-Validated resource identity and statistics; saved 404 outcomes; added schema
-version and source report ID; rejected blank keys and HTTP redirects; added an
-output-directory option, automated tests and this README. Converted requirements
-from UTF-16 to UTF-8. The original ZIP remains untouched.
+Then Push origin. Do not commit .venv, API keys or generated reports.

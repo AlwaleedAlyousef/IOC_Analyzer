@@ -45,9 +45,10 @@ class LocalCLITests(unittest.TestCase):
     def test_missing_input(self):
         self.source.unlink()
         with self.assertRaises(SystemExit): self.run_cli()
-    def test_eml_rejected(self):
-        self.source = self.root / 'message.eml'; self.source.write_text('mail')
-        with self.assertRaises(SystemExit): self.run_cli()
+    def test_eml_supported(self):
+        self.source = self.root / 'message.eml'; self.source.write_text('Content-Type: text/plain\n\nhttps://mail.example/')
+        self.assertEqual(self.run_cli(), 0)
+        self.assertEqual(json.loads(self.output.read_text())['input_type'], 'eml')
     def test_empty_text(self):
         self.source.write_text('')
         self.assertEqual(self.run_cli(), 0)

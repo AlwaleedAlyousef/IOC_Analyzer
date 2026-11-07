@@ -1,0 +1,23 @@
+From: Service <sender@example.test>
+To: analyst@example.test
+Subject: Synthetic investigation sample
+Authentication-Results: unverified.example; spf=pass
+MIME-Version: 1.0
+Content-Type: multipart/alternative;
+ boundary="===============8949265486040296994=="
+
+--===============8949265486040296994==
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Investigate hxxps://portal[.]example/Login?Token=AbC
+
+--===============8949265486040296994==
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+MIME-Version: 1.0
+
+<p>Synthetic exercise.</p><a href=3D"https://portal.example/Login?Token=3DAbC=
+">https://display.example/</a>
+
+--===============8949265486040296994==--
