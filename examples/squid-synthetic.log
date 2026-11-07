@@ -1,0 +1,5 @@
+1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html
+1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -
+1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html
+1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html
+1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html
