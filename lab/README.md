@@ -67,3 +67,10 @@ retains host-only matching when the logged URL differs from the message URL;
 it does not reconstruct missing query terms.
 
 Reference: https://www.squid-cache.org/Doc/config/strip_query_terms/
+
+## Web investigation acceptance
+
+The lab also saves an exact message.txt snapshot with its capture and logs.
+See [ACCEPTANCE.md](ACCEPTANCE.md) to pass this live evidence through the web
+queue and compare seven controlled cases, including MIME and data-quality cases.
+The web verification creates test records locally and never enables enrichment.

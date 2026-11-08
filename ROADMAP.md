@@ -26,3 +26,11 @@
   stable; explanations must remain grounded in saved evidence.
 - MalwareBazaar is outside the initial enrichment release. No sample retrieval
   or execution is part of the current product workflow.
+
+## Acceptance checkpoint
+
+- Controlled benign live Zeek/Squid evidence can be verified through the web
+  queue in seven explicitly defined cases. Target-machine execution remains
+  required for each release that changes these paths.
+- Review interpretation, data-quality wording, privacy trace and PDF clarity
+  against these cases before prioritizing new features.

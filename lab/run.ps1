@@ -1,3 +1,4 @@
+param([string]$OutputDirectory = "")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
@@ -5,7 +6,11 @@ Set-Location $root
 if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers, then retry.' }
 & docker build -t ioc-analyzer-lab -f lab/Dockerfile .
 if ($LASTEXITCODE -ne 0) { throw 'Lab image build failed.' }
-$run = Join-Path $root ('reports/lab-' + [guid]::NewGuid().ToString('N'))
+if ($OutputDirectory) {
+    $run = [IO.Path]::GetFullPath($OutputDirectory)
+} else {
+    $run = Join-Path $root ('reports/lab-' + [guid]::NewGuid().ToString('N'))
+}
 New-Item -ItemType Directory -Path $run | Out-Null
 & docker run --rm --network none --mount "type=bind,source=$run,target=/out" ioc-analyzer-lab
 if ($LASTEXITCODE -ne 0) {

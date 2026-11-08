@@ -238,3 +238,9 @@ The web deployment now blocks external enrichment by default, even with keys
 configured. See [web/PRIVACY.md](web/PRIVACY.md) for explicit operator enablement,
 review-before-sharing, owner-scoped audit, local reanalysis and policy limits.
 Files are processed on the deployment server; local does not mean browser-only.
+
+## Complete investigation acceptance
+
+[lab/ACCEPTANCE.md](lab/ACCEPTANCE.md) describes a one-command check that generates
+benign live Zeek/Squid evidence and exercises seven local-only web investigations,
+with expected results, source fingerprints, saved JSON and PDF artifacts.

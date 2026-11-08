@@ -5,6 +5,7 @@ if [ -n "$(ls -A /out)" ]; then
   echo 'Output directory must be empty. Choose a new run directory.' >&2
   exit 1
 fi
+cp /app/lab/message.txt /out/message.txt
 chmod 777 /out
 capture=''; proxy=''; services=''
 cleanup() {
@@ -59,5 +60,5 @@ proxy=''
 cd /out
 zeek -C -r dns.pcap LogAscii::use_json=T
 cd /app
-python3 -m ioc_analyzer.unified lab/message.txt --dns /out/dns.log --proxy /out/access.log --output /out/investigation.json
+python3 -m ioc_analyzer.unified /out/message.txt --dns /out/dns.log --proxy /out/access.log --output /out/investigation.json
 python3 lab/verify.py /out/investigation.json
