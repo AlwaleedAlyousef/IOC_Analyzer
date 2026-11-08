@@ -4,3 +4,4 @@ psycopg[binary]>=3.2,<4
 python-multipart>=0.0.20,<1
 argon2-cffi>=23.1,<26
 idna>=3.10,<4
+reportlab>=4.2,<5

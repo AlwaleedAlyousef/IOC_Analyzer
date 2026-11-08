@@ -1,0 +1,98 @@
+"""Readable PDF summary of the saved report, without fresh analysis."""
+from datetime import datetime, timezone
+from io import BytesIO
+from pathlib import Path
+from collections import Counter
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.graphics.shapes import Drawing, Rect, String
+from xml.sax.saxutils import escape
+from reportlab.lib import colors
+from reportlab.lib.styles import ParagraphStyle
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+
+FONT_DIR = Path(__file__).parent / 'fonts'
+pdfmetrics.registerFont(TTFont('ReportSans', str(FONT_DIR / 'DejaVuSans.ttf')))
+pdfmetrics.registerFont(TTFont('ReportSansBold', str(FONT_DIR / 'DejaVuSans-Bold.ttf')))
+
+RULES={'dns_query_exact_v1':'Domain lookup match','proxy_url_exact_v1':'Full URL match','proxy_host_exact_v1':'Host match only','proxy_connect_host_v1':'Tunnel host match only'}
+
+def render(row):
+    r=row['report'];out=BytesIO();navy=colors.HexColor('#14263D');teal=colors.HexColor('#087F80')
+    styles={name:ParagraphStyle(name,fontName=font,fontSize=size,leading=leading,textColor=color,spaceAfter=8,splitLongWords=True,keepWithNext=name=='heading') for name,font,size,leading,color in [
+        ('title','ReportSansBold',22,29,navy),('heading','ReportSansBold',12,17,navy),('body','ReportSans',10,15,navy),('small','ReportSans',8,12,colors.HexColor('#536579')),('metric','ReportSansBold',24,30,teal)]}
+    def p(value,style='body'):
+        safe=str(value).encode('cp1252','backslashreplace').decode('cp1252')
+        return Paragraph(escape(safe),styles[style])
+    def stamp(value):
+        return datetime.fromisoformat(value.replace('Z','+00:00')).astimezone(timezone.utc).strftime('%d %b %Y, %H:%M:%S UTC')
+    timeline=r['timeline'];dns=sum(e['source']=='dns' for e in timeline);proxy=len(timeline)-dns
+    denied=sum(r['evidence'][e['source']]['events'][e['event_index']].get('observation')=='proxy_denied' for e in timeline)
+    story=[p('IOC ANALYZER','small'),p('Network investigation report','title'),p('Evidence summary | '+stamp(r['generated_at']),'small'),Spacer(1,10)]
+    table=Table([[p(str(len(timeline)),'metric'),p(str(dns),'metric'),p(str(proxy),'metric')],[p('Matching events','small'),p('DNS observations','small'),p('Proxy observations','small')]],colWidths=[170]*3)
+    table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F0F4FA')),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),9),('LEFTPADDING',(0,0),(-1,-1),12)]))
+    story += [table,Spacer(1,16),p('Executive summary','heading')]
+    story.append(p(f"The supplied message indicators matched {dns} DNS observations and {proxy} proxy observations. Squid explicitly denied {denied} matching proxy events. These findings describe activity in the supplied logs; they do not establish maliciousness or device compromise." if timeline else 'No matching events were found in the selected scope. Missing matches do not establish safety.'))
+    def bars(title, values, color):
+        chart=Drawing(245,130)
+        chart.add(Rect(0,0,245,130,fillColor=colors.HexColor('#F3F6FB'),strokeColor=None))
+        chart.add(String(12,110,title,fontName='ReportSansBold',fontSize=9,fillColor=navy))
+        maximum=max([v for _,v in values]+[1])
+        for index,(label,value) in enumerate(values):
+            y=86-index*24
+            chart.add(String(12,y,label,fontName='ReportSans',fontSize=8,fillColor=navy))
+            chart.add(String(232,y,str(value),fontName='ReportSansBold',fontSize=8,textAnchor='end',fillColor=navy))
+            chart.add(Rect(12,y-11,220,5,fillColor=colors.HexColor('#DFE7F1'),strokeColor=None))
+            chart.add(Rect(12,y-11,220*value/maximum,5,fillColor=color,strokeColor=None))
+        return chart
+    rules=Counter(m['rule'] for m in r['matches'])
+    charts=Table([[bars('Matched events by source',[('DNS',dns),('Proxy',proxy)],colors.HexColor('#6488BE')),bars('Match groups by rule',[(label,rules[key]) for key,label in [('dns_query_exact_v1','Domain lookup'),('proxy_url_exact_v1','Full URL'),('proxy_host_exact_v1','Host only'),('proxy_connect_host_v1','Tunnel host')]],teal)]],colWidths=[255,255])
+    charts.setStyle(TableStyle([('LEFTPADDING',(0,0),(-1,-1),0),('TOPPADDING',(0,0),(-1,-1),0)]))
+    story += [Spacer(1,6),charts,Spacer(1,13),p('Destinations to review','heading')]
+    destinations=Counter()
+    for item in timeline:
+        event=r['evidence'][item['source']]['events'][item['event_index']]
+        destinations[event.get('query_key') or event.get('host_key') or 'Unknown']+=1
+    rows=[[p('Destination','small'),p('Matched events','small')]]
+    rows += [[p(host,'small'),p(str(count),'small')] for host,count in destinations.most_common(5)]
+    if not destinations: rows.append([p('No matching destinations','small'),p('0','small')])
+    t=Table(rows,colWidths=[390,120],repeatRows=1,hAlign='LEFT')
+    t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE6F4')),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#F2F5FA'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
+    story += [t,Spacer(1,9),p(f"Data quality: {r['summary']['rejected_rows']} rejected source rows. Counts include repeated rows and are not unique users or transactions. Rule counts describe match groups and may exceed event counts.",'small')]
+    story += [PageBreak(),p('Review guidance and scope','title')]
+    for heading,body in [
+        ('1. Validate the observation window','Confirm the selected time range and client address are appropriate. Check log coverage and source clock differences before interpreting the order of events.'),
+        ('2. Review the matching evidence','Distinguish full URL matches from host-only and tunnel-host matches. Expand the saved report evidence to review the original source line.'),
+        ('3. Corroborate before responding','Use endpoint telemetry or other evidence before concluding that a download, user action or compromise occurred. A denied request and an origin HTTP 403 are different observations.')]:
+        card=Table([[p(heading,'heading')],[p(body)]],colWidths=[510])
+        card.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F3F6FB')),('LEFTPADDING',(0,0),(-1,-1),13),('RIGHTPADDING',(0,0),(-1,-1),13),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),12)]))
+        story += [KeepTogether([card]),Spacer(1,12)]
+    story += [p('Applied scope','heading'),p('Message file: '+row['message_name'])]
+    for label,key in [('Start','start'),('End','end'),('Client IP','client_ip')]:
+        value=r['scope'].get(key)
+        story.append(p(label+': '+(stamp(value) if value and key!='client_ip' else str(value or 'No filter applied'))))
+    story.append(p('Time boundaries are inclusive. These are review suggestions, not an automated incident response plan.','small'))
+    story += [PageBreak(),p('Matching event timeline','title'),p('Ordered by source timestamps. Clock differences and different timestamp meanings limit conclusions about event order.','small')]
+    if not timeline:story.append(p('No matching events to display.'))
+    for number,item in enumerate(timeline,1):
+        source=item['source'];event=r['evidence'][source]['events'][item['event_index']];ev=event['evidence']
+        block=[p(f"{number:02d} / {source.upper()} / {stamp(item['timestamp_utc'])}",'heading'),p(event.get('query') or event.get('target') or 'No destination'),p('Match: '+', '.join(RULES.get(r['matches'][i]['rule'],r['matches'][i]['rule']) for i in item['match_indices'])),p('Observed client IP: '+item['client_ip'],'small')]
+        if source=='proxy':
+            block.append(p(f"HTTP {event['http_status']} | Squid: {event['squid_result']}",'small'))
+            block.append(p('Explicit proxy denial recorded.' if event['observation']=='proxy_denied' else 'Tunnel destination observed; encrypted URL is not visible.' if event['method']=='CONNECT' else 'HTTP transaction recorded. The status alone does not establish proxy blocking.','small'))
+        else:block.append(p('DNS response: '+str(event.get('rcode_name') if event.get('rcode_name') is not None else event.get('rcode','Not supplied'))+'. A query match does not establish a later connection.','small'))
+        block += [p(f"Evidence: {source} event {item['event_index']}; line {ev['line']}; byte range [{ev['byte_start']}, {ev['byte_end']}).",'small'),Spacer(1,12)]
+        story.append(KeepTogether(block))
+    story += [PageBreak(),p('Evidence and traceability','title'),p('Reference details','heading'),p('Investigation ID: '+str(row['id']),'small'),p('Saved report ID: '+r['report_id'],'small')]
+    if row.get('parent_id'):story.append(p('Previous investigation: '+str(row['parent_id']),'small'))
+    story.append(p('Source file fingerprints','heading'))
+    for name,source in r['evidence'].items():
+        info=source.get('source_file',{})
+        story += [p(name.upper()+' / '+str(info.get('name','Not supplied'))),p('SHA-256: '+str(info.get('sha256','Not supplied')),'small')]
+    story.append(p('Interpretation limits','heading'))
+    for limit in r['limitations']:story.append(p(limit,'small'))
+    story.append(p('This PDF summarizes the saved report. Keep the JSON and original files for complete message occurrences, raw source lines, exact timestamps and rejected-row diagnostics. Unsupported characters appear as escape sequences.','small'))
+    def footer(canvas,doc):
+        width,height=doc.pagesize;canvas.setFillColor(colors.HexColor('#355F9F'));canvas.rect(0,height-5,width,5,fill=1,stroke=0);canvas.setStrokeColor(colors.HexColor('#D9E3EB'));canvas.line(42,40,width-42,40);canvas.setFont('ReportSans',8);canvas.setFillColor(colors.HexColor('#536579'));canvas.drawString(42,26,'IOC Analyzer | Evidence review');canvas.drawRightString(width-42,26,f'Page {doc.page}')
+    SimpleDocTemplate(out,leftMargin=42,rightMargin=42,topMargin=40,bottomMargin=56).build(story,onFirstPage=footer,onLaterPages=footer)
+    return out.getvalue()

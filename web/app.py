@@ -40,7 +40,7 @@ def owner(request):
 
 @app.get('/',response_class=HTMLResponse)
 def home():
-    return Path('web/index.html').read_text()
+    return (Path(__file__).parent / 'index.html').read_text(encoding='utf-8')
 
 @app.post('/api/auth/{action}')
 async def auth(action: str, request: Request):
@@ -75,7 +75,7 @@ def logout(request: Request):
 def jobs(request: Request):
     user=owner(request)
     with connect() as db:
-        rows=db.execute('SELECT id,created,status,message_name,error FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
+        rows=db.execute('SELECT id,created,status,message_name,error,parent_id FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
     return rows
 
 async def read_upload(file):
@@ -107,6 +107,38 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
 def detail(identifier: UUID,request: Request):
     user=owner(request)
     with connect() as db:
-        row=db.execute('SELECT id,created,status,message_name,report,error FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+        row=db.execute('SELECT id,created,status,message_name,report,error,parent_id FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
     if not row: raise HTTPException(404,'Investigation not found')
     return row
+
+
+@app.post('/api/jobs/{identifier}/rerun',status_code=202)
+def rerun(identifier: UUID,request: Request):
+    user=owner(request)
+    new_id=uuid4()
+    with connect() as db:
+        row=db.execute('SELECT id FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+        if not row: raise HTTPException(404,'Investigation not found')
+        db.execute("""INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options,parent_id)
+            SELECT %s,owner,message,message_name,dns,proxy,options,id FROM jobs WHERE id=%s AND owner=%s""",(new_id,identifier,user))
+    return {'id':str(new_id),'parent_id':str(identifier)}
+
+@app.get('/api/jobs/{identifier}/pdf')
+def pdf(identifier: UUID,request: Request):
+    row=detail(identifier,request)
+    if not row['report']: raise HTTPException(409,'Report is not ready')
+    from fastapi.responses import Response
+    from .pdf_report import render
+    return Response(render(row),media_type='application/pdf',headers={'Content-Disposition':f'attachment; filename="investigation-{identifier}.pdf"'})
+
+
+@app.get('/api/me')
+def me(request: Request):
+    user=owner(request)
+    with connect() as db:
+        row=db.execute('SELECT username FROM users WHERE id=%s',(user,)).fetchone()
+    if not row: raise HTTPException(401,'Sign in required')
+    return {'username':row['username']}
+
+from fastapi.staticfiles import StaticFiles
+app.mount('/static', StaticFiles(directory=Path(__file__).parent / 'static'), name='static')

@@ -8,6 +8,10 @@ def call(c,path,data=None,kind='application/json'):
 a,b=client(),client()
 for c in (a,b):
     call(c,'/api/auth/register',json.dumps({'username':'test-'+uuid.uuid4().hex,'password':uuid.uuid4().hex}).encode())
+assert call(a,'/api/me')['username'].startswith('test-')
+for asset in ('workspace.js','workspace.css'):
+    with a.open('http://127.0.0.1:8000/static/'+asset) as response:
+        assert response.status==200 and response.read()
 boundary=uuid.uuid4().hex
 parts=[]
 for field,name,content in [('message','message.txt',b'portal.example'),('dns','dns.jsonl',b'{"ts":1,"uid":"a","id.orig_h":"192.0.2.1","query":"portal.example"}\n')]:
@@ -25,9 +29,24 @@ for _ in range(30):
     time.sleep(1)
 assert row['status']=='completed',row
 assert row['report']['summary']['matched_events']==1
+pdf_url='http://127.0.0.1:8000/api/jobs/'+job+'/pdf'
+with a.open(urllib.request.Request(pdf_url)) as response: assert response.read().startswith(b'%PDF-')
+try:
+    call(b,'/api/jobs/'+job+'/rerun',b'{}')
+    raise AssertionError('Cross-user rerun allowed')
+except urllib.error.HTTPError as exc: assert exc.code==404
+try:
+    # A fresh Request prevents cookies from the first opener leaking into this check.
+    with b.open(urllib.request.Request(pdf_url)) as response:
+        response.read()
+    raise AssertionError('Cross-user PDF allowed')
+except urllib.error.HTTPError as exc: assert exc.code==404
+new=call(a,'/api/jobs/'+job+'/rerun',b'{}')
+assert new['parent_id']==job and new['id']!=job
+assert call(a,'/api/jobs/'+job)['report']==row['report']
 call(a,'/api/logout',b'{}')
 try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session, upload, background processing, saved report, owner isolation, logout')
+print('PASS: registration, session identity, workspace assets, upload, background processing, saved report, owner isolation, PDF, version links, logout')

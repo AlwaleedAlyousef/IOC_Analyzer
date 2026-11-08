@@ -22,3 +22,5 @@ def initialize():
             dns bytea, proxy bytea, options jsonb NOT NULL,
             report jsonb, error text);
         CREATE INDEX IF NOT EXISTS jobs_owner_created ON jobs(owner,created DESC);''')
+
+        db.execute('ALTER TABLE jobs ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES jobs(id)')

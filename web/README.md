@@ -49,3 +49,31 @@ not implemented. Keep this service local. Raw evidence can contain sensitive dat
 The current UI shows the saved JSON; a polished timeline dashboard, related report
 versions and PDF export remain pending. The end-to-end smoke test must pass on
 Docker before treating the database integration or user isolation as verified.
+
+## Dashboard update
+
+The results view includes summary cards and expandable event evidence. History
+and selected results refresh every five seconds. Reanalysis creates a new job
+with parent_id referencing the previous job; the previous saved report remains
+unchanged. Existing databases are upgraded by an additive column migration.
+PDF is a saved-report summary with event references and source hashes, not a
+replacement for the complete JSON. Non-ASCII text is escaped in PDF output.
+Owner checks apply to PDF and reanalysis as well as report reads. Run smoke.py
+after rebuilding to verify these routes against your PostgreSQL deployment.
+
+## Workspace interface
+
+The workspace separates sign-in from authenticated investigations. `/api/me`
+restores the session identity on refresh. Sign-out clears rendered evidence.
+History includes filename search and status filters over the latest 100 jobs.
+New investigations use explicit message/log uploads and optional scope filters.
+Results have timeline, source/scope, and raw JSON tabs, with PDF and JSON exports.
+Polling refreshes history and pending results without rebuilding completed event
+panels. The service still reports queued while the worker holds its processing
+transaction. No fabricated processing percentage or risk score is shown.
+
+After rebuilding, hard-refresh the browser. Run `python web/smoke.py` for the live
+session and deployment checks. Visual browser review is pending on the target
+machine; JavaScript syntax and static/session endpoint unit checks passed locally.
+Optional developer checks: install httpx, then run
+`python -m unittest web.test_workspace web.test_pdf -v`.
