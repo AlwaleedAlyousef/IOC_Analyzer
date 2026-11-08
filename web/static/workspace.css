@@ -4,3 +4,5 @@
 #report-title{overflow-wrap:anywhere}button:focus-visible,a:focus-visible{outline:2px solid #389e8e}select{max-width:100%}
 
 .badge.processing{background:#e9f0ff;color:#506fb5}
+
+.reputation-choice{display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px}.reputation-choice input{accent-color:var(--teal)}#reputation-tab>p,.form-panel>p{font-size:11px;line-height:1.8;margin-top:10px}.tabs{flex-wrap:wrap}

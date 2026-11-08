@@ -41,10 +41,16 @@ def analyze(row):
     name = row['message_name']
     obs = extract_eml(data, name) if name.lower().endswith('.eml') else extract(data.decode('utf-8-sig'), name)
     obs['source_file'] = dict(name=name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
-    return investigate(obs,
+    options=dict(row['options'])
+    enabled=options.pop('reputation',False)
+    report = investigate(obs,
         parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
         parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
-        **row['options'])
+        **options)
+    from ioc_analyzer.reputation import enrich
+    from .reputation_store import query
+    report['reputation']=enrich(obs,enabled,lambda indicator: query(row['owner'],indicator))
+    return report
 
 
 def retry_delay(attempt):
@@ -75,7 +81,7 @@ def process_one():
             else:
                 with db.transaction():
                     db.execute('UPDATE jobs SET status=%s,report=%s,error=NULL,finished_at=now() WHERE id=%s',
-                        ('completed_with_issues' if report['summary']['rejected_rows'] else 'completed', Jsonb(report), row['id']))
+                        ('completed_with_issues' if report['summary']['rejected_rows'] or any(i['status'] not in ('found','not_found') for i in report.get('reputation',{}).get('results',[])) else 'completed', Jsonb(report), row['id']))
         finally:
             # If the database connection failed, closing it also releases the lock.
             if not db.closed:

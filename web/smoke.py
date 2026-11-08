@@ -29,6 +29,7 @@ for _ in range(30):
     time.sleep(1)
 assert row['status']=='completed',row
 assert row['report']['summary']['matched_events']==1
+assert row['report']['reputation']['requested'] is False
 pdf_url='http://127.0.0.1:8000/api/jobs/'+job+'/pdf'
 with a.open(urllib.request.Request(pdf_url)) as response: assert response.read().startswith(b'%PDF-')
 try:

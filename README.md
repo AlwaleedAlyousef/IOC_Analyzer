@@ -215,3 +215,8 @@ The recipe is prepared; runtime validation on Docker Desktop is pending.
 
 See [web/RELIABILITY.md](web/RELIABILITY.md) for the startup helper, queue
 recovery behavior and isolated PostgreSQL verification.
+
+## Optional reputation context
+
+See [web/REPUTATION.md](web/REPUTATION.md) for opt-in SHA-256 lookups, provider
+configuration, cached evidence and API usage constraints.

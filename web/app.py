@@ -86,7 +86,7 @@ async def read_upload(file):
     return data
 
 @app.post('/api/jobs',status_code=202)
-async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form('')):
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False)):
     user=owner(request)
     from ioc_analyzer.unified import time_bound
     import ipaddress
@@ -100,7 +100,7 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
     if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
     identifier=uuid4()
     with connect() as db:
-        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None))))
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation))))
     return {'id':str(identifier)}
 
 @app.get('/api/jobs/{identifier}')

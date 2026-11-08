@@ -31,3 +31,10 @@ def initialize():
             ADD COLUMN IF NOT EXISTS finished_at timestamptz,
             ADD COLUMN IF NOT EXISTS next_attempt_at timestamptz NOT NULL DEFAULT now()""")
         db.execute("CREATE INDEX IF NOT EXISTS jobs_pending ON jobs(status,next_attempt_at,created)")
+
+        db.execute("""CREATE TABLE IF NOT EXISTS vt_cache (
+            owner uuid NOT NULL REFERENCES users(id),indicator text NOT NULL,key_hash text NOT NULL,
+            fetched_at timestamptz NOT NULL DEFAULT now(),payload jsonb NOT NULL,
+            PRIMARY KEY(owner,indicator,key_hash));
+            CREATE TABLE IF NOT EXISTS vt_requests (key_hash text NOT NULL,requested_at timestamptz NOT NULL DEFAULT now());
+            CREATE INDEX IF NOT EXISTS vt_request_window ON vt_requests(key_hash,requested_at);""")

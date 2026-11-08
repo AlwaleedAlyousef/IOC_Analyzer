@@ -53,11 +53,11 @@ powershell -ExecutionPolicy Bypass -File scripts/test-reliability.ps1
 python web/smoke.py
 ```
 
-The first command creates a random ioc_test_ database, executes seven integration
+The first command creates a random ioc_test_ database, executes ten integration
 checks, and removes that test database. It does not use application records.
 Checks cover visible processing, exclusive claim, connection-loss recovery,
 interrupted-attempt limits, invalid text, partial logs, retry backoff, and preserving
-completed results (some are combined in one test). Expected: seven tests OK and a
+completed results (some are combined in one test). Expected: ten tests OK and a
 PASS line. The smoke test checks the browser API's complete investigation path.
 
 The local workspace did not have Docker/PostgreSQL or PowerShell available.
@@ -81,3 +81,5 @@ review remain separate work. Keep this prototype bound to localhost.
 References:
 - https://www.postgresql.org/docs/17/explicit-locking.html
 - https://www.postgresql.org/docs/17/sql-select.html
+
+Reputation context adds owner-scoped cache and provider quota checks. See REPUTATION.md.

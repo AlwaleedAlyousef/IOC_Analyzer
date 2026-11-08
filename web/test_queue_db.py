@@ -16,7 +16,7 @@ class QueueIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         with connect() as db:
-            db.execute('TRUNCATE sessions,jobs,users CASCADE')
+            db.execute('TRUNCATE vt_cache,vt_requests,sessions,jobs,users CASCADE')
             self.owner=uuid4()
             db.execute('INSERT INTO users VALUES (%s,%s,%s)',(self.owner,'test-user','not-a-login-hash'))
 
@@ -100,3 +100,37 @@ class QueueIntegrationTests(unittest.TestCase):
         after=self.get(identifier)
         self.assertEqual(after['report'],before['report'])
         self.assertEqual(after['attempts'],1)
+
+
+    def test_reputation_cache_is_owner_scoped(self):
+        import os
+        from .reputation_store import query
+        digest='a'*64
+        result=dict(source='VirusTotal',indicator=digest,status='found',lookup_time_utc='2026-11-08T00:00:00Z',cached=False)
+        other=uuid4()
+        with connect() as db:db.execute('INSERT INTO users VALUES (%s,%s,%s)',(other,'other-user','not-a-login-hash'))
+        with patch.dict(os.environ,{'VT_API_KEY':'test-key'}), patch('web.reputation_store.lookup',return_value=result) as remote:
+            self.assertFalse(query(self.owner,digest)['cached'])
+            self.assertTrue(query(self.owner,digest)['cached'])
+            self.assertFalse(query(other,digest)['cached'])
+            self.assertEqual(remote.call_count,2)
+
+    def test_reputation_quota_does_not_send_request(self):
+        import os,hashlib
+        from .reputation_store import query
+        key_hash=hashlib.sha256(b'quota-key').hexdigest()
+        with connect() as db:
+            for _ in range(4):db.execute('INSERT INTO vt_requests(key_hash) VALUES (%s)',(key_hash,))
+        with patch.dict(os.environ,{'VT_API_KEY':'quota-key'}),patch('web.reputation_store.lookup') as remote:
+            self.assertEqual(query(self.owner,'a'*64)['status'],'local_quota_deferred')
+            remote.assert_not_called()
+
+    def test_opt_in_missing_key_keeps_local_report(self):
+        import os
+        identifier=self.job(message=b'portal.example '+b'a'*64)
+        with connect() as db:db.execute('UPDATE jobs SET options=%s WHERE id=%s',(Jsonb({'reputation':True}),identifier))
+        with patch.dict(os.environ,{'VT_API_KEY':''}):process_one()
+        row=self.get(identifier)
+        self.assertEqual(row['status'],'completed_with_issues')
+        self.assertEqual(row['report']['summary']['matched_events'],1)
+        self.assertEqual(row['report']['reputation']['results'][0]['status'],'not_configured')

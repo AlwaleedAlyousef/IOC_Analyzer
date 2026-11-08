@@ -1,0 +1,4 @@
+Controlled reputation lookup example.
+The following SHA-256 is the digest of an empty byte sequence, not a threat label:
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+A domain for correlating the existing DNS/proxy examples: portal.example

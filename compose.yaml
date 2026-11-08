@@ -21,6 +21,7 @@ services:
       PGHOST: db
       PGDATABASE: ioc
       PGUSER: ioc
+      VT_API_KEY: ${VT_API_KEY:-}
       PGPASSWORD: ${IOC_DB_PASSWORD:?Set IOC_DB_PASSWORD}
     ports:
       - "127.0.0.1:8000:8000"

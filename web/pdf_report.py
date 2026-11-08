@@ -83,6 +83,16 @@ def render(row):
         else:block.append(p('DNS response: '+str(event.get('rcode_name') if event.get('rcode_name') is not None else event.get('rcode','Not supplied'))+'. A query match does not establish a later connection.','small'))
         block += [p(f"Evidence: {source} event {item['event_index']}; line {ev['line']}; byte range [{ev['byte_start']}, {ev['byte_end']}).",'small'),Spacer(1,12)]
         story.append(KeepTogether(block))
+    reputation=r.get('reputation',{})
+    if reputation.get('requested'):
+        story += [PageBreak(),p('External reputation context','title'),p('Source: VirusTotal. These results are separate from locally observed network activity. Provider engine detections are context, not a final safety verdict.')]
+        if not reputation.get('results'):story.append(p('No eligible message SHA-256 indicators were found.'))
+        for item in reputation.get('results',[]):
+            story += [p(item['indicator'],'small'),p('Lookup status: '+item['status'].replace('_',' '),'heading'),p('Retrieved: '+str(item.get('lookup_time_utc') or 'No request sent')+' | Cached: '+str(item.get('cached',False)),'small')]
+            if item.get('last_analysis_time_utc'):story.append(p('Provider analysis date: '+item['last_analysis_time_utc'],'small'))
+            if item.get('analysis_stats') is not None:story.append(p('Provider engine counts: '+str(item['analysis_stats']),'small'))
+            story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
+        story.append(p('No report found does not establish safety. Errors, quota deferrals and skipped indicators are unresolved lookups, not negative findings.','small'))
     story += [PageBreak(),p('Evidence and traceability','title'),p('Reference details','heading'),p('Investigation ID: '+str(row['id']),'small'),p('Saved report ID: '+r['report_id'],'small')]
     if row.get('parent_id'):story.append(p('Previous investigation: '+str(row['parent_id']),'small'))
     story.append(p('Source file fingerprints','heading'))

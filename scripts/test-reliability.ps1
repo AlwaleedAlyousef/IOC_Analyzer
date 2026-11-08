@@ -12,4 +12,4 @@ try {
     if ($LASTEXITCODE -ne 0) { Write-Warning "Could not remove isolated test database: $testDatabase" }
 }
 if ($testExit -ne 0) { throw 'Reliability checks failed. Application data was not used by these tests.' }
-Write-Host 'PASS: seven queue reliability checks in an isolated database.'
+Write-Host 'PASS: queue and reputation integration checks in an isolated database.'
