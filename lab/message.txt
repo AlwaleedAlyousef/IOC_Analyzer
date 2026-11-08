@@ -1,0 +1,4 @@
+Controlled laboratory scenario. Review these observables:
+http://portal.lab.test:8080/Login?Token=AbC
+http://blocked.lab.test:8080/Blocked
+quiet.lab.test

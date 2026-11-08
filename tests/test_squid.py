@@ -111,3 +111,31 @@ class SquidTests(unittest.TestCase):
                 old=path.read_bytes()
                 with self.assertRaises(SystemExit): main(args[:-1]+[str(path)])
                 self.assertEqual(old,path.read_bytes())
+
+
+class SquidIncompleteTransactionTests(unittest.TestCase):
+    def test_actual_incomplete_transaction(self):
+        raw = b'1794088041.920 0 127.0.0.1 NONE_NONE/000 0 - error:transaction-end-before-headers - HIER_NONE/- -\n'
+        parsed = parse_squid(raw)
+        self.assertEqual(parsed['counts']['rejected_rows'], 0)
+        event = parsed['events'][0]
+        self.assertEqual(event['method'], '-')
+        self.assertEqual(event['http_status'], 0)
+        self.assertIsNone(event['host_key'])
+        self.assertEqual(event['evidence']['raw_line'], raw.decode())
+        self.assertTrue(event['warnings'])
+        self.assertFalse(match_proxy(extract('portal.example'), parsed)['matches'])
+
+    def test_missing_method_never_matches_url_target(self):
+        raw = ROW.replace(b' GET ', b' - ')
+        parsed = parse_squid(raw)
+        self.assertIsNone(parsed['events'][0]['url_key'])
+        self.assertFalse(match_proxy(extract('portal.example'), parsed)['matches'])
+
+
+class SquidRedactedQueryTests(unittest.TestCase):
+    def test_stripped_query_only_matches_host(self):
+        parsed = parse_squid(ROW.replace(b'?Token=AbC', b'?'))
+        result = match_proxy(extract('https://portal.example/Login?Token=AbC'), parsed)
+        self.assertEqual(len(result['matches']), 1)
+        self.assertEqual(result['matches'][0]['rule'], 'proxy_host_exact_v1')

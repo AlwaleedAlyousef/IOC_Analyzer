@@ -59,10 +59,14 @@ def parse_squid(data, source='access.log'):
             code = re.fullmatch(r'([A-Z][A-Z0-9_]*)/([0-9]{3})', result)
             if not code or int(code[2]) > 599:
                 raise ValueError('Invalid Squid result/status')
-            if not re.fullmatch(r'[A-Z][A-Z0-9_-]*', method) or '/' not in hierarchy:
+            if (method != '-' and not re.fullmatch(r'[A-Z][A-Z0-9_-]*', method)) or '/' not in hierarchy:
                 raise ValueError('Invalid method or hierarchy field')
             warnings = []
+            if method == '-':
+                warnings.append('Missing request method; transaction retained without destination matching')
             try:
+                if method == '-':
+                    raise ValueError('No complete HTTP request; target retained as raw evidence')
                 host, url_key, port = target_keys(method, target)
             except ValueError as exc:
                 host, url_key, port = None, None, None
