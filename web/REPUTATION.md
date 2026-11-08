@@ -1,3 +1,7 @@
+# Updated selection workflow
+
+For new investigations, follow [MULTI_INDICATOR.md](MULTI_INDICATOR.md). The SHA-256-only workflow below describes the legacy saved-job policy.
+
 # Optional VirusTotal context
 
 ## Configure

@@ -86,7 +86,7 @@ async def read_upload(file):
     return data
 
 @app.post('/api/jobs',status_code=202)
-async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False)):
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form('')):
     user=owner(request)
     from ioc_analyzer.unified import time_bound
     import ipaddress
@@ -98,9 +98,18 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
     name=Path(message.filename or 'message.txt').name[:200]
     msg,d,p=await read_upload(message),await read_upload(dns),await read_upload(proxy)
     if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
+    selection=None
+    if reputation:
+        import json
+        from ioc_analyzer.reputation_multi import validate_selection
+        try:
+            selection=json.loads(reputation_selection) if reputation_selection else []
+            validate_selection(message_observables(msg,name),selection)
+            if not selection:raise ValueError('Preview and select at least one indicator')
+        except (ValueError,TypeError,RecursionError) as exc:raise HTTPException(400,str(exc))
     identifier=uuid4()
     with connect() as db:
-        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation))))
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection))))
     return {'id':str(identifier)}
 
 @app.get('/api/jobs/{identifier}')
@@ -142,3 +151,19 @@ def me(request: Request):
 
 from fastapi.staticfiles import StaticFiles
 app.mount('/static', StaticFiles(directory=Path(__file__).parent / 'static'), name='static')
+
+
+def message_observables(data,name):
+    from ioc_analyzer.core import extract
+    from ioc_analyzer.email_input import extract_eml
+    return extract_eml(data,name) if name.lower().endswith('.eml') else extract(data.decode('utf-8-sig'),name)
+
+@app.post('/api/preview')
+async def preview(request: Request,message: UploadFile=File(...)):
+    owner(request)
+    name=Path(message.filename or 'message.txt').name
+    data=await read_upload(message)
+    if data is None:raise HTTPException(400,'Supply a message')
+    from ioc_analyzer.reputation_multi import candidates
+    try:return {'candidates':candidates(message_observables(data,name)),'max_selection':3,'preview_limit':100}
+    except (ValueError,RecursionError) as exc:raise HTTPException(400,str(exc))

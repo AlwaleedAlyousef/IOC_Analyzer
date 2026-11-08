@@ -43,13 +43,18 @@ def analyze(row):
     obs['source_file'] = dict(name=name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
     options=dict(row['options'])
     enabled=options.pop('reputation',False)
+    selection=options.pop('reputation_selection',None)
     report = investigate(obs,
         parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
         parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
         **options)
     from ioc_analyzer.reputation import enrich
     from .reputation_store import query
-    report['reputation']=enrich(obs,enabled,lambda indicator: query(row['owner'],indicator))
+    if enabled and selection is not None:
+        from ioc_analyzer.reputation_multi import enrich_selected
+        report['reputation']=enrich_selected(obs,selection,lambda kind,value: query(row['owner'],value,kind))
+    else:
+        report['reputation']=enrich(obs,enabled,lambda indicator: query(row['owner'],indicator))
     return report
 
 

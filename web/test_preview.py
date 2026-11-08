@@ -1,0 +1,19 @@
+import unittest
+from unittest.mock import patch
+from fastapi.testclient import TestClient
+from web.app import app
+
+class PreviewTests(unittest.TestCase):
+    def setUp(self):self.client=TestClient(app)
+    def tearDown(self):self.client.close()
+    def test_preview_is_authenticated_and_does_not_query_provider(self):
+        with patch('web.app.owner',return_value='test-owner'),patch('web.reputation_store.query') as remote:
+            response=self.client.post('/api/preview',headers={'X-IOC-Client':'web'},files={'message':('test.txt',b'example.com 8.8.8.8','text/plain')})
+            self.assertEqual(response.status_code,200)
+            self.assertEqual(len(response.json()['candidates']),2)
+            remote.assert_not_called()
+    def test_forged_selection_rejected_before_database_write(self):
+        with patch('web.app.owner',return_value='test-owner'),patch('web.app.connect') as db:
+            response=self.client.post('/api/jobs',headers={'X-IOC-Client':'web'},files={'message':('test.txt',b'example.com','text/plain'),'dns':('dns.jsonl',b'{}','text/plain')},data={'reputation':'true','reputation_selection':'["forged"]'})
+            self.assertEqual(response.status_code,400)
+            db.assert_not_called()

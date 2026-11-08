@@ -33,6 +33,14 @@ def render(row):
     table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F0F4FA')),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),9),('LEFTPADDING',(0,0),(-1,-1),12)]))
     story += [table,Spacer(1,16),p('Executive summary','heading')]
     story.append(p(f"The supplied message indicators matched {dns} DNS observations and {proxy} proxy observations. Squid explicitly denied {denied} matching proxy events. These findings describe activity in the supplied logs; they do not establish maliciousness or device compromise." if timeline else 'No matching events were found in the selected scope. Missing matches do not establish safety.'))
+    rep=r.get('reputation',{})
+    if rep.get('requested'):
+        entries=rep.get('results',[])
+        found=sum(i['status']=='found' for i in entries)
+        missing=sum(i['status']=='not_found' for i in entries)
+        unresolved=len(entries)-found-missing
+        story += [p('VirusTotal context','heading'),p(f'{found} existing reports found | {missing} not found | {unresolved} unresolved. Provider detections are not a local compromise verdict. Details follow in the reputation section.','small')]
+    else:story.append(p('External reputation lookup was not requested for this saved report.','small'))
     def bars(title, values, color):
         chart=Drawing(245,130)
         chart.add(Rect(0,0,245,130,fillColor=colors.HexColor('#F3F6FB'),strokeColor=None))
@@ -72,6 +80,16 @@ def render(row):
         value=r['scope'].get(key)
         story.append(p(label+': '+(stamp(value) if value and key!='client_ip' else str(value or 'No filter applied'))))
     story.append(p('Time boundaries are inclusive. These are review suggestions, not an automated incident response plan.','small'))
+    reputation=r.get('reputation',{})
+    if reputation.get('requested'):
+        story += [PageBreak(),p('External reputation context','title'),p('Source: VirusTotal. These results are separate from locally observed network activity. Provider engine detections are context, not a final safety verdict.')]
+        if not reputation.get('results'):story.append(p('No eligible message SHA-256 indicators were found.'))
+        for item in reputation.get('results',[]):
+            story += [p(item.get('indicator_type','sha256').upper()+' / '+item['indicator'],'small'),p('Lookup status: '+item['status'].replace('_',' '),'heading'),p('Retrieved: '+str(item.get('lookup_time_utc') or 'No request sent')+' | Cached: '+str(item.get('cached',False)),'small')]
+            if item.get('last_analysis_time_utc'):story.append(p('Provider analysis date: '+item['last_analysis_time_utc'],'small'))
+            if item.get('analysis_stats') is not None:story.append(p('Provider engine counts: '+str(item['analysis_stats']),'small'))
+            story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
+        story.append(p('No report found does not establish safety. Errors, quota deferrals and skipped indicators are unresolved lookups, not negative findings.','small'))
     story += [PageBreak(),p('Matching event timeline','title'),p('Ordered by source timestamps. Clock differences and different timestamp meanings limit conclusions about event order.','small')]
     if not timeline:story.append(p('No matching events to display.'))
     for number,item in enumerate(timeline,1):
@@ -83,16 +101,6 @@ def render(row):
         else:block.append(p('DNS response: '+str(event.get('rcode_name') if event.get('rcode_name') is not None else event.get('rcode','Not supplied'))+'. A query match does not establish a later connection.','small'))
         block += [p(f"Evidence: {source} event {item['event_index']}; line {ev['line']}; byte range [{ev['byte_start']}, {ev['byte_end']}).",'small'),Spacer(1,12)]
         story.append(KeepTogether(block))
-    reputation=r.get('reputation',{})
-    if reputation.get('requested'):
-        story += [PageBreak(),p('External reputation context','title'),p('Source: VirusTotal. These results are separate from locally observed network activity. Provider engine detections are context, not a final safety verdict.')]
-        if not reputation.get('results'):story.append(p('No eligible message SHA-256 indicators were found.'))
-        for item in reputation.get('results',[]):
-            story += [p(item['indicator'],'small'),p('Lookup status: '+item['status'].replace('_',' '),'heading'),p('Retrieved: '+str(item.get('lookup_time_utc') or 'No request sent')+' | Cached: '+str(item.get('cached',False)),'small')]
-            if item.get('last_analysis_time_utc'):story.append(p('Provider analysis date: '+item['last_analysis_time_utc'],'small'))
-            if item.get('analysis_stats') is not None:story.append(p('Provider engine counts: '+str(item['analysis_stats']),'small'))
-            story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
-        story.append(p('No report found does not establish safety. Errors, quota deferrals and skipped indicators are unresolved lookups, not negative findings.','small'))
     story += [PageBreak(),p('Evidence and traceability','title'),p('Reference details','heading'),p('Investigation ID: '+str(row['id']),'small'),p('Saved report ID: '+r['report_id'],'small')]
     if row.get('parent_id'):story.append(p('Previous investigation: '+str(row['parent_id']),'small'))
     story.append(p('Source file fingerprints','heading'))

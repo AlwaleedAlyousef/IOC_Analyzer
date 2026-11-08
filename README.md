@@ -220,3 +220,6 @@ recovery behavior and isolated PostgreSQL verification.
 
 See [web/REPUTATION.md](web/REPUTATION.md) for opt-in SHA-256 lookups, provider
 configuration, cached evidence and API usage constraints.
+
+New investigations support explicit multi-indicator selection. See
+[web/MULTI_INDICATOR.md](web/MULTI_INDICATOR.md) for preview, selection and identity checks.

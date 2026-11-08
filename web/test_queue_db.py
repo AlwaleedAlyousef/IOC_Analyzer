@@ -134,3 +134,23 @@ class QueueIntegrationTests(unittest.TestCase):
         self.assertEqual(row['status'],'completed_with_issues')
         self.assertEqual(row['report']['summary']['matched_events'],1)
         self.assertEqual(row['report']['reputation']['results'][0]['status'],'not_configured')
+
+
+    def test_multi_type_selection_and_cache(self):
+        import os
+        from ioc_analyzer.reputation_multi import candidates
+        from ioc_analyzer.core import extract
+        text=b'portal.example 8.8.8.8'
+        identifier=self.job(message=text)
+        selected=[candidates(extract(text.decode()))[1]['id']]
+        with connect() as db:
+            db.execute('UPDATE jobs SET options=%s WHERE id=%s',(Jsonb({'reputation':True,'reputation_selection':selected}),identifier))
+        result=dict(source='VirusTotal',indicator_type='ip',indicator='8.8.8.8',status='found',cached=False,lookup_time_utc='2026-11-08T00:00:00Z')
+        with patch.dict(os.environ,{'VT_API_KEY':'multi-key'}),patch('ioc_analyzer.reputation_multi.lookup',return_value=result) as remote:
+            process_one()
+            row=self.get(identifier)
+            self.assertEqual(row['status'],'completed')
+            self.assertEqual(row['report']['reputation']['results'][0]['indicator_type'],'ip')
+            from .reputation_store import query
+            self.assertTrue(query(self.owner,'8.8.8.8','ip')['cached'])
+            self.assertEqual(remote.call_count,1)

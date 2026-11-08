@@ -6,3 +6,5 @@
 .badge.processing{background:#e9f0ff;color:#506fb5}
 
 .reputation-choice{display:flex;gap:10px;align-items:center;font-weight:600;margin-bottom:12px}.reputation-choice input{accent-color:var(--teal)}#reputation-tab>p,.form-panel>p{font-size:11px;line-height:1.8;margin-top:10px}.tabs{flex-wrap:wrap}
+
+.indicator-option{display:flex;align-items:flex-start;gap:12px;padding:15px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.indicator-option input{margin-top:5px}.indicator-option strong{font-size:10px;color:var(--teal)}.indicator-option p{font-size:12px;word-break:break-word}.indicator-option small{font-size:10px}

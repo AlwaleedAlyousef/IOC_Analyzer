@@ -17,6 +17,15 @@ parts=[]
 for field,name,content in [('message','message.txt',b'portal.example'),('dns','dns.jsonl',b'{"ts":1,"uid":"a","id.orig_h":"192.0.2.1","query":"portal.example"}\n')]:
     parts.append(f'--{boundary}\r\nContent-Disposition: form-data; name="{field}"; filename="{name}"\r\nContent-Type: text/plain\r\n\r\n'.encode()+content+b'\r\n')
 data=b''.join(parts)+f'--{boundary}--\r\n'.encode()
+preview=call(a,'/api/preview',data,'multipart/form-data; boundary='+boundary)
+assert any(i['kind']=='domain' and i['indicator']=='portal.example' for i in preview['candidates'])
+closing=f'--{boundary}--\r\n'.encode()
+extra=(f'--{boundary}\r\nContent-Disposition: form-data; name="reputation"\r\n\r\ntrue\r\n'
+       f'--{boundary}\r\nContent-Disposition: form-data; name="reputation_selection"\r\n\r\n["forged"]\r\n').encode()
+try:
+    call(a,'/api/jobs',data[:-len(closing)]+extra+closing,'multipart/form-data; boundary='+boundary)
+    raise AssertionError('Forged indicator selection allowed')
+except urllib.error.HTTPError as exc:assert exc.code==400
 job=call(a,'/api/jobs',data,'multipart/form-data; boundary='+boundary)['id']
 try:
     call(b,'/api/jobs/'+job)
@@ -50,4 +59,4 @@ try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session identity, workspace assets, upload, background processing, saved report, owner isolation, PDF, version links, logout')
+print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, version links, logout')
