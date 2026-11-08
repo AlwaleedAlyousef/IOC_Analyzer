@@ -1,0 +1,38 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: ioc
+      POSTGRES_USER: ioc
+      POSTGRES_PASSWORD: ${IOC_DB_PASSWORD:?Set IOC_DB_PASSWORD}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ioc"]
+      interval: 3s
+      retries: 20
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    environment: &env
+      PGHOST: db
+      PGDATABASE: ioc
+      PGUSER: ioc
+      PGPASSWORD: ${IOC_DB_PASSWORD:?Set IOC_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+  worker:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    command: ["python", "-m", "web.worker"]
+    environment: *env
+    depends_on:
+      web:
+        condition: service_started
+volumes:
+  database:

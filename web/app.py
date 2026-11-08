@@ -1,0 +1,112 @@
+import hashlib
+import secrets
+from contextlib import asynccontextmanager
+from pathlib import Path
+from uuid import uuid4, UUID
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
+from fastapi import FastAPI, Request, HTTPException, UploadFile, File, Form
+from fastapi.responses import HTMLResponse, JSONResponse
+from psycopg.errors import UniqueViolation
+from psycopg.types.json import Jsonb
+from .db import connect, initialize
+
+hasher = PasswordHasher()
+
+@asynccontextmanager
+async def lifespan(app):
+    initialize()
+    yield
+
+app = FastAPI(lifespan=lifespan, docs_url=None, redoc_url=None)
+
+@app.middleware('http')
+async def security(request, call_next):
+    if request.method not in ('GET','HEAD','OPTIONS'):
+        if request.headers.get('x-ioc-client') != 'web':
+            return JSONResponse({'detail':'Missing request protection header'},status_code=403)
+    response = await call_next(request)
+    response.headers['Cache-Control']='no-store'
+    response.headers['X-Content-Type-Options']='nosniff'
+    response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'"
+    return response
+
+def owner(request):
+    token=hashlib.sha256(request.cookies.get('session','').encode()).hexdigest()
+    with connect() as db:
+        row=db.execute('SELECT owner FROM sessions WHERE token=%s AND expires>now()', (token,)).fetchone()
+    if not row: raise HTTPException(401,'Sign in required')
+    return row['owner']
+
+@app.get('/',response_class=HTMLResponse)
+def home():
+    return Path('web/index.html').read_text()
+
+@app.post('/api/auth/{action}')
+async def auth(action: str, request: Request):
+    if action not in ('register','login'): raise HTTPException(404)
+    body=await request.json()
+    username=str(body.get('username','')).strip().lower()
+    password=str(body.get('password',''))
+    if not 3<=len(username)<=80 or not 12<=len(password)<=128:
+        raise HTTPException(400,'Username: 3–80 characters. Password: 12–128 characters.')
+    with connect() as db:
+        if action=='register':
+            try:
+                db.execute('INSERT INTO users VALUES (%s,%s,%s)',(uuid4(),username,hasher.hash(password)))
+            except UniqueViolation: raise HTTPException(409,'Username unavailable')
+        row=db.execute('SELECT * FROM users WHERE username=%s',(username,)).fetchone()
+        try:
+            if not row or not hasher.verify(row['password'],password): raise HTTPException(401,'Invalid credentials')
+        except VerificationError: raise HTTPException(401,'Invalid credentials')
+        token=secrets.token_urlsafe(32)
+        db.execute("INSERT INTO sessions VALUES (%s,%s,now()+interval '8 hours')",(hashlib.sha256(token.encode()).hexdigest(),row['id']))
+    response=JSONResponse({'username':username})
+    response.set_cookie('session',token,httponly=True,samesite='strict',max_age=28800)
+    return response
+
+@app.post('/api/logout')
+def logout(request: Request):
+    with connect() as db:
+        db.execute('DELETE FROM sessions WHERE token=%s',(hashlib.sha256(request.cookies.get('session','').encode()).hexdigest(),))
+    response=JSONResponse({'ok':True});response.delete_cookie('session');return response
+
+@app.get('/api/jobs')
+def jobs(request: Request):
+    user=owner(request)
+    with connect() as db:
+        rows=db.execute('SELECT id,created,status,message_name,error FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
+    return rows
+
+async def read_upload(file):
+    if not file or not file.filename: return None
+    data=await file.read(10*1024*1024+1)
+    await file.close()
+    if len(data)>10*1024*1024: raise HTTPException(413,'Each input is limited to 10 MiB')
+    return data
+
+@app.post('/api/jobs',status_code=202)
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form('')):
+    user=owner(request)
+    from ioc_analyzer.unified import time_bound
+    import ipaddress
+    try:
+        low,high=time_bound(start or None),time_bound(end or None)
+        if low is not None and high is not None and low>high: raise ValueError('Start exceeds end')
+        if client: ipaddress.ip_address(client)
+    except ValueError as exc: raise HTTPException(400,str(exc))
+    name=Path(message.filename or 'message.txt').name[:200]
+    msg,d,p=await read_upload(message),await read_upload(dns),await read_upload(proxy)
+    if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
+    identifier=uuid4()
+    with connect() as db:
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None))))
+    return {'id':str(identifier)}
+
+@app.get('/api/jobs/{identifier}')
+def detail(identifier: UUID,request: Request):
+    user=owner(request)
+    with connect() as db:
+        row=db.execute('SELECT id,created,status,message_name,report,error FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+    if not row: raise HTTPException(404,'Investigation not found')
+    return row
