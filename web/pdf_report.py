@@ -40,7 +40,12 @@ def render(row):
         missing=sum(i['status']=='not_found' for i in entries)
         unresolved=len(entries)-found-missing
         story += [p('VirusTotal context','heading'),p(f'{found} existing reports found | {missing} not found | {unresolved} unresolved. Provider detections are not a local compromise verdict. Details follow in the reputation section.','small')]
-    else:story.append(p('External reputation lookup was not requested for this saved report.','small'))
+    else:story.append(p('VirusTotal lookup was not requested for this saved report.','small'))
+    abuse=r.get('abuseipdb',{})
+    if abuse.get('requested'):
+        entries=abuse.get('results',[])
+        available=sum(i['status']=='found' for i in entries)
+        story += [p('AbuseIPDB context','heading'),p(f'{available} IP checks returned data; {len(entries)-available} unresolved. Community reports are provider context, not proof of local compromise.','small')]
     def bars(title, values, color):
         chart=Drawing(245,130)
         chart.add(Rect(0,0,245,130,fillColor=colors.HexColor('#F3F6FB'),strokeColor=None))
@@ -90,6 +95,15 @@ def render(row):
             if item.get('analysis_stats') is not None:story.append(p('Provider engine counts: '+str(item['analysis_stats']),'small'))
             story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
         story.append(p('No report found does not establish safety. Errors, quota deferrals and skipped indicators are unresolved lookups, not negative findings.','small'))
+    abuse=r.get('abuseipdb',{})
+    if abuse.get('requested'):
+        story += [PageBreak(),p('AbuseIPDB IP context','title'),p('Community report evidence is separate from VirusTotal engine detections. The provider score is not an IOC Analyzer risk score.')]
+        for item in abuse.get('results',[]):
+            story += [p(item['indicator']+' / '+item['status'].replace('_',' '),'heading'),p('Source: AbuseIPDB | Requested: '+str(item.get('lookup_time_utc') or 'No request sent')+' | Cached: '+str(item.get('cached',False)),'small')]
+            if item['status']=='found':
+                story += [p('Provider abuse confidence: '+str(item['abuse_confidence_score'])+'/100'),p('Reports in 30 days: '+str(item.get('total_reports') if item.get('total_reports') is not None else 'Unknown')+' | Distinct reporters: '+str(item.get('distinct_reporters') if item.get('distinct_reporters') is not None else 'Unknown')),p('Last reported: '+str(item.get('last_reported_at_utc') or 'Not supplied'),'small')]
+            story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
+        story.append(p('A zero score or zero reports does not establish safety. Shared infrastructure and changing address ownership require context.','small'))
     story += [PageBreak(),p('Matching event timeline','title'),p('Ordered by source timestamps. Clock differences and different timestamp meanings limit conclusions about event order.','small')]
     if not timeline:story.append(p('No matching events to display.'))
     for number,item in enumerate(timeline,1):

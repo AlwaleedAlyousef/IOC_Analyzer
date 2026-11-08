@@ -38,3 +38,9 @@ def initialize():
             PRIMARY KEY(owner,indicator,key_hash));
             CREATE TABLE IF NOT EXISTS vt_requests (key_hash text NOT NULL,requested_at timestamptz NOT NULL DEFAULT now());
             CREATE INDEX IF NOT EXISTS vt_request_window ON vt_requests(key_hash,requested_at);""")
+
+        db.execute("""CREATE TABLE IF NOT EXISTS abuse_cache (
+            owner uuid NOT NULL REFERENCES users(id),indicator text NOT NULL,key_hash text NOT NULL,
+            fetched_at timestamptz NOT NULL DEFAULT now(),payload jsonb NOT NULL,PRIMARY KEY(owner,indicator,key_hash));
+            CREATE TABLE IF NOT EXISTS abuse_requests(key_hash text NOT NULL,requested_at timestamptz NOT NULL DEFAULT now());
+            CREATE INDEX IF NOT EXISTS abuse_request_window ON abuse_requests(key_hash,requested_at);""")

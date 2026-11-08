@@ -86,7 +86,7 @@ async def read_upload(file):
     return data
 
 @app.post('/api/jobs',status_code=202)
-async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form('')):
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form(''),abuseipdb: bool=Form(False)):
     user=owner(request)
     from ioc_analyzer.unified import time_bound
     import ipaddress
@@ -99,17 +99,18 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
     msg,d,p=await read_upload(message),await read_upload(dns),await read_upload(proxy)
     if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
     selection=None
-    if reputation:
+    if reputation or abuseipdb:
         import json
         from ioc_analyzer.reputation_multi import validate_selection
         try:
             selection=json.loads(reputation_selection) if reputation_selection else []
-            validate_selection(message_observables(msg,name),selection)
+            selected_items=validate_selection(message_observables(msg,name),selection)
+            if abuseipdb and not any(i['kind']=='ip' for i in selected_items):raise ValueError('Select at least one global IP for AbuseIPDB')
             if not selection:raise ValueError('Preview and select at least one indicator')
         except (ValueError,TypeError,RecursionError) as exc:raise HTTPException(400,str(exc))
     identifier=uuid4()
     with connect() as db:
-        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection))))
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection,abuseipdb=abuseipdb))))
     return {'id':str(identifier)}
 
 @app.get('/api/jobs/{identifier}')

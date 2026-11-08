@@ -16,7 +16,7 @@ class QueueIntegrationTests(unittest.TestCase):
 
     def setUp(self):
         with connect() as db:
-            db.execute('TRUNCATE vt_cache,vt_requests,sessions,jobs,users CASCADE')
+            db.execute('TRUNCATE abuse_cache,abuse_requests,vt_cache,vt_requests,sessions,jobs,users CASCADE')
             self.owner=uuid4()
             db.execute('INSERT INTO users VALUES (%s,%s,%s)',(self.owner,'test-user','not-a-login-hash'))
 
@@ -154,3 +154,44 @@ class QueueIntegrationTests(unittest.TestCase):
             from .reputation_store import query
             self.assertTrue(query(self.owner,'8.8.8.8','ip')['cached'])
             self.assertEqual(remote.call_count,1)
+
+
+    def test_abuseipdb_cache_and_provider_quota(self):
+        import os,hashlib
+        from .abuse_store import query
+        result=dict(source='AbuseIPDB',indicator='8.8.8.8',status='found',cached=False,lookup_time_utc='2026-11-08T00:00:00Z',abuse_confidence_score=0,total_reports=0)
+        with patch.dict(os.environ,{'ABUSEIPDB_API_KEY':'abuse-test-key'}),patch('web.abuse_store.lookup',return_value=result) as remote:
+            self.assertFalse(query(self.owner,'8.8.8.8')['cached'])
+            self.assertTrue(query(self.owner,'8.8.8.8')['cached'])
+            self.assertEqual(remote.call_count,1)
+            with connect() as db:
+                key_hash=hashlib.sha256(b'abuse-test-key').hexdigest()
+                for _ in range(3):db.execute('INSERT INTO abuse_requests(key_hash) VALUES (%s)',(key_hash,))
+            self.assertEqual(query(self.owner,'1.1.1.1')['status'],'local_quota_deferred')
+            self.assertEqual(remote.call_count,1)
+
+    def test_abuseipdb_without_virustotal(self):
+        import os
+        from ioc_analyzer.reputation_multi import candidates
+        from ioc_analyzer.core import extract
+        text=b'portal.example 8.8.8.8';identifier=self.job(message=text)
+        selected=[i['id'] for i in candidates(extract(text.decode())) if i['kind']=='ip']
+        with connect() as db:db.execute('UPDATE jobs SET options=%s WHERE id=%s',(Jsonb({'reputation':False,'abuseipdb':True,'reputation_selection':selected}),identifier))
+        with patch.dict(os.environ,{'ABUSEIPDB_API_KEY':''}):process_one()
+        row=self.get(identifier)
+        self.assertFalse(row['report']['reputation']['requested'])
+        self.assertEqual(row['report']['abuseipdb']['results'][0]['status'],'not_configured')
+        self.assertEqual(row['status'],'completed_with_issues')
+
+
+    def test_abuseipdb_cache_owner_isolation(self):
+        import os
+        from .abuse_store import query
+        other=uuid4()
+        with connect() as db:db.execute('INSERT INTO users VALUES (%s,%s,%s)',(other,'abuse-other','not-a-login-hash'))
+        result=dict(source='AbuseIPDB',indicator='8.8.8.8',status='found',cached=False)
+        with patch.dict(os.environ,{'ABUSEIPDB_API_KEY':'owner-isolation'}),patch('web.abuse_store.lookup',return_value=result) as remote:
+            query(self.owner,'8.8.8.8')
+            self.assertTrue(query(self.owner,'8.8.8.8')['cached'])
+            self.assertFalse(query(other,'8.8.8.8')['cached'])
+            self.assertEqual(remote.call_count,2)

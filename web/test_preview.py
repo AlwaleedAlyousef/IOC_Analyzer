@@ -17,3 +17,13 @@ class PreviewTests(unittest.TestCase):
             response=self.client.post('/api/jobs',headers={'X-IOC-Client':'web'},files={'message':('test.txt',b'example.com','text/plain'),'dns':('dns.jsonl',b'{}','text/plain')},data={'reputation':'true','reputation_selection':'["forged"]'})
             self.assertEqual(response.status_code,400)
             db.assert_not_called()
+
+    def test_abuse_provider_requires_selected_global_ip(self):
+        import json
+        from ioc_analyzer.reputation_multi import candidates
+        from ioc_analyzer.core import extract
+        selected=[candidates(extract('example.com'))[0]['id']]
+        with patch('web.app.owner',return_value='test-owner'),patch('web.app.connect') as db:
+            response=self.client.post('/api/jobs',headers={'X-IOC-Client':'web'},files={'message':('test.txt',b'example.com','text/plain'),'dns':('dns.jsonl',b'{}','text/plain')},data={'abuseipdb':'true','reputation_selection':json.dumps(selected)})
+            self.assertEqual(response.status_code,400)
+            db.assert_not_called()

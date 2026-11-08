@@ -223,3 +223,6 @@ configuration, cached evidence and API usage constraints.
 
 New investigations support explicit multi-indicator selection. See
 [web/MULTI_INDICATOR.md](web/MULTI_INDICATOR.md) for preview, selection and identity checks.
+
+Optional selected-IP community report context is available through AbuseIPDB.
+See [web/ABUSEIPDB.md](web/ABUSEIPDB.md) for independent provider results and configuration.

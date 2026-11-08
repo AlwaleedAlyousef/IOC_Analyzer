@@ -44,6 +44,7 @@ def analyze(row):
     options=dict(row['options'])
     enabled=options.pop('reputation',False)
     selection=options.pop('reputation_selection',None)
+    abuse_enabled=options.pop('abuseipdb',False)
     report = investigate(obs,
         parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
         parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
@@ -55,6 +56,10 @@ def analyze(row):
         report['reputation']=enrich_selected(obs,selection,lambda kind,value: query(row['owner'],value,kind))
     else:
         report['reputation']=enrich(obs,enabled,lambda indicator: query(row['owner'],indicator))
+    if abuse_enabled:
+        from ioc_analyzer.abuseipdb import enrich as abuse_enrich
+        from .abuse_store import query as abuse_query
+        report['abuseipdb']=abuse_enrich(obs,selection or [],lambda value: abuse_query(row['owner'],value))
     return report
 
 
@@ -86,7 +91,7 @@ def process_one():
             else:
                 with db.transaction():
                     db.execute('UPDATE jobs SET status=%s,report=%s,error=NULL,finished_at=now() WHERE id=%s',
-                        ('completed_with_issues' if report['summary']['rejected_rows'] or any(i['status'] not in ('found','not_found') for i in report.get('reputation',{}).get('results',[])) else 'completed', Jsonb(report), row['id']))
+                        ('completed_with_issues' if report['summary']['rejected_rows'] or any(i['status'] not in ('found','not_found') for provider in ('reputation','abuseipdb') for i in report.get(provider,{}).get('results',[])) else 'completed', Jsonb(report), row['id']))
         finally:
             # If the database connection failed, closing it also releases the lock.
             if not db.closed:
