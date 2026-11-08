@@ -1,27 +1,97 @@
-import time,hashlib
+"""Durable PostgreSQL queue with crash recovery via session advisory locks."""
+import hashlib
+import logging
+import time
+import psycopg
 from psycopg.types.json import Jsonb
-from .db import connect,initialize
+from .db import connect, initialize
 from ioc_analyzer.core import extract
 from ioc_analyzer.email_input import extract_eml
 from ioc_analyzer.zeek_dns import parse_dns
 from ioc_analyzer.squid import parse_squid
 from ioc_analyzer.unified import investigate
 
+MAX_ATTEMPTS = 3
+log = logging.getLogger(__name__)
+
+
+def claim(db):
+    # The session lock survives commit. PostgreSQL releases it on connection loss.
+    # All workers use the same key; processing status remains visible to readers.
+    with db.transaction():
+        rows = db.execute("""SELECT id,attempts FROM jobs WHERE
+            (status='queued' AND next_attempt_at<=now()) OR status='processing'
+            ORDER BY created FOR UPDATE SKIP LOCKED LIMIT 25""").fetchall()
+        for row in rows:
+            acquired = db.execute('SELECT pg_try_advisory_lock(hashtextextended(%s,0)) AS locked', (str(row['id']),)).fetchone()['locked']
+            if not acquired:
+                continue
+            if row['attempts'] >= MAX_ATTEMPTS:
+                db.execute("UPDATE jobs SET status='failed',finished_at=now(),error=%s WHERE id=%s", ('Retry limit reached after worker interruptions or temporary failures.', row['id']))
+                db.execute('SELECT pg_advisory_unlock(hashtextextended(%s,0))', (str(row['id']),))
+                continue
+            row = db.execute("""UPDATE jobs SET status='processing',attempts=attempts+1,
+                started_at=now(),finished_at=NULL,error=NULL WHERE id=%s RETURNING *""", (row['id'],)).fetchone()
+            return row
+    return None
+
+
+def analyze(row):
+    data = bytes(row['message'])
+    name = row['message_name']
+    obs = extract_eml(data, name) if name.lower().endswith('.eml') else extract(data.decode('utf-8-sig'), name)
+    obs['source_file'] = dict(name=name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
+    return investigate(obs,
+        parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
+        parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
+        **row['options'])
+
+
+def retry_delay(attempt):
+    return min(60, 5 * 2 ** (attempt - 1))
+
+
 def process_one():
     with connect() as db:
-        r=db.execute("SELECT * FROM jobs WHERE status='queued' ORDER BY created FOR UPDATE SKIP LOCKED LIMIT 1").fetchone()
-        if not r:return False
+        row = claim(db)
+        if row is None:
+            return False
         try:
-            data=bytes(r['message']);name=r['message_name']
-            obs=extract_eml(data,name) if name.lower().endswith('.eml') else extract(data.decode('utf-8-sig'),name)
-            obs['source_file']=dict(name=name,sha256=hashlib.sha256(data).hexdigest(),size_bytes=len(data))
-            report=investigate(obs,parse_dns(bytes(r['dns'])) if r['dns'] is not None else None,parse_squid(bytes(r['proxy'])) if r['proxy'] is not None else None,**r['options'])
-            db.execute('UPDATE jobs SET status=%s,report=%s WHERE id=%s',('completed_with_issues' if report['summary']['rejected_rows'] else 'completed',Jsonb(report),r['id']))
-        except (ValueError,OverflowError,RecursionError) as exc:
-            db.execute("UPDATE jobs SET status='failed',error=%s WHERE id=%s",(str(exc)[:1000],r['id']))
+            try:
+                report = analyze(row)
+            except (ValueError, OverflowError, RecursionError) as exc:
+                with db.transaction():
+                    db.execute("UPDATE jobs SET status='failed',finished_at=now(),error=%s WHERE id=%s", (str(exc)[:1000], row['id']))
+            except Exception:
+                log.exception('Analysis attempt failed for job %s', row['id'])
+                exhausted = row['attempts'] >= MAX_ATTEMPTS
+                with db.transaction():
+                    db.execute("""UPDATE jobs SET status=%s,error=%s,
+                        next_attempt_at=now()+make_interval(secs => %s),
+                        finished_at=CASE WHEN %s THEN now() ELSE NULL END WHERE id=%s""",
+                        ('failed' if exhausted else 'queued',
+                         'Processing failed after three attempts.' if exhausted else 'Temporary processing error; a retry is scheduled.',
+                         retry_delay(row['attempts']), exhausted, row['id']))
+            else:
+                with db.transaction():
+                    db.execute('UPDATE jobs SET status=%s,report=%s,error=NULL,finished_at=now() WHERE id=%s',
+                        ('completed_with_issues' if report['summary']['rejected_rows'] else 'completed', Jsonb(report), row['id']))
+        finally:
+            # If the database connection failed, closing it also releases the lock.
+            if not db.closed:
+                with db.transaction():
+                    db.execute('SELECT pg_advisory_unlock(hashtextextended(%s,0))', (str(row['id']),))
     return True
 
-if __name__=='__main__':
-    initialize()
+
+if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO)
     while True:
-        if not process_one():time.sleep(1)
+        try:
+            initialize()
+            while True:
+                if not process_one():
+                    time.sleep(1)
+        except psycopg.Error:
+            log.exception('Database unavailable; worker reconnecting in five seconds')
+            time.sleep(5)

@@ -1,0 +1,102 @@
+"""Integration tests. Refuse execution against the application database."""
+import os
+import unittest
+from unittest.mock import patch
+from uuid import uuid4
+from psycopg.types.json import Jsonb
+from .db import connect, initialize
+from .worker import claim, process_one
+
+class QueueIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        if not os.environ.get('PGDATABASE','').startswith('ioc_test_'):
+            raise RuntimeError('Use a dedicated ioc_test_ database, never the application database')
+        initialize()
+
+    def setUp(self):
+        with connect() as db:
+            db.execute('TRUNCATE sessions,jobs,users CASCADE')
+            self.owner=uuid4()
+            db.execute('INSERT INTO users VALUES (%s,%s,%s)',(self.owner,'test-user','not-a-login-hash'))
+
+    def job(self, message=b'portal.example', dns=None):
+        identifier=uuid4()
+        if dns is None:
+            dns=b'{"ts":1,"uid":"a","id.orig_h":"192.0.2.1","query":"portal.example"}\n'
+        with connect() as db:
+            db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,options) VALUES (%s,%s,%s,%s,%s,%s)',
+                (identifier,self.owner,message,'test.txt',dns,Jsonb({})))
+        return identifier
+
+    def get(self, identifier):
+        with connect() as db:
+            return db.execute('SELECT * FROM jobs WHERE id=%s',(identifier,)).fetchone()
+
+    def test_visible_processing_and_exclusive_claim(self):
+        identifier=self.job()
+        with connect() as active:
+            self.assertEqual(claim(active)['id'],identifier)
+            self.assertEqual(self.get(identifier)['status'],'processing')
+            with connect() as other:
+                self.assertIsNone(claim(other))
+
+    def test_crash_recovery(self):
+        identifier=self.job()
+        active=connect()
+        claim(active)
+        active.close()
+        self.assertTrue(process_one())
+        result=self.get(identifier)
+        self.assertEqual(result['status'],'completed')
+        self.assertEqual(result['attempts'],2)
+        self.assertEqual(result['report']['summary']['matched_events'],1)
+
+    def test_interrupted_attempt_limit(self):
+        identifier=self.job()
+        for _ in range(3):
+            active=connect()
+            self.assertIsNotNone(claim(active))
+            active.close()
+        self.assertFalse(process_one())
+        self.assertEqual(self.get(identifier)['status'],'failed')
+        self.assertEqual(self.get(identifier)['attempts'],3)
+
+    def test_invalid_encoding_fails_once(self):
+        identifier=self.job(message=b'\xff')
+        process_one()
+        row=self.get(identifier)
+        self.assertEqual(row['status'],'failed')
+        self.assertEqual(row['attempts'],1)
+        self.assertIsNotNone(row['finished_at'])
+        self.assertFalse(process_one())
+
+    def test_partial_input_keeps_diagnostics(self):
+        identifier=self.job(dns=b'not-json\n')
+        process_one()
+        row=self.get(identifier)
+        self.assertEqual(row['status'],'completed_with_issues')
+        self.assertEqual(row['report']['summary']['rejected_rows'],1)
+
+    def test_temporary_failures_backoff_and_limit(self):
+        identifier=self.job()
+        with self.assertLogs('web.worker',level='ERROR'), patch('web.worker.analyze',side_effect=RuntimeError('Simulated temporary failure')):
+            for attempt in range(1,4):
+                self.assertTrue(process_one())
+                row=self.get(identifier)
+                self.assertEqual(row['attempts'],attempt)
+                if attempt<3:
+                    self.assertEqual(row['status'],'queued')
+                    self.assertFalse(process_one())
+                    with connect() as db:
+                        db.execute("UPDATE jobs SET next_attempt_at=now()-interval '1 second' WHERE id=%s",(identifier,))
+        self.assertEqual(self.get(identifier)['status'],'failed')
+
+    def test_completed_report_is_not_reprocessed(self):
+        identifier=self.job()
+        process_one()
+        before=self.get(identifier)
+        self.assertFalse(process_one())
+        after=self.get(identifier)
+        self.assertEqual(after['report'],before['report'])
+        self.assertEqual(after['attempts'],1)

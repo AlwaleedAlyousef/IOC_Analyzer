@@ -3,7 +3,7 @@ from psycopg.rows import dict_row
 
 
 def connect():
-    return psycopg.connect('', row_factory=dict_row)
+    return psycopg.connect('', row_factory=dict_row, connect_timeout=10)
 
 
 def initialize():
@@ -24,3 +24,10 @@ def initialize():
         CREATE INDEX IF NOT EXISTS jobs_owner_created ON jobs(owner,created DESC);''')
 
         db.execute('ALTER TABLE jobs ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES jobs(id)')
+
+        db.execute("""ALTER TABLE jobs
+            ADD COLUMN IF NOT EXISTS attempts integer NOT NULL DEFAULT 0,
+            ADD COLUMN IF NOT EXISTS started_at timestamptz,
+            ADD COLUMN IF NOT EXISTS finished_at timestamptz,
+            ADD COLUMN IF NOT EXISTS next_attempt_at timestamptz NOT NULL DEFAULT now()""")
+        db.execute("CREATE INDEX IF NOT EXISTS jobs_pending ON jobs(status,next_attempt_at,created)")

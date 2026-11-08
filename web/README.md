@@ -39,15 +39,12 @@ Passwords use Argon2. Session tokens are stored hashed and expire after eight ho
 Each list/detail query is scoped to the authenticated owner. PostgreSQL JSONB
 stores reports, while input bytes remain in the job row. No user can submit an owner ID.
 
-A worker holds a row lock until processing finishes. Crashes roll back the job to
-queued; the UI currently displays queued during processing. Multiple workers use
-SKIP LOCKED. Invalid analysis inputs produce failed jobs. Persistent infrastructure
-errors require operator attention. Automatic retry backoff, quotas, login rate
-limiting, HTTPS, database migrations, RLS, backup tooling and password recovery are
-not implemented. Keep this service local. Raw evidence can contain sensitive data.
+The queue now commits a visible processing state and holds a session advisory
+lock during analysis. See RELIABILITY.md for crash recovery, bounded retries and
+isolated integration checks. Quotas, login rate limiting, HTTPS, a migration
+framework, RLS, backup tooling and account password recovery remain pending. Keep this service local. Raw evidence can contain sensitive data.
 
-The current UI shows the saved JSON; a polished timeline dashboard, related report
-versions and PDF export remain pending. The end-to-end smoke test must pass on
+The workspace provides a timeline, source evidence tabs, linked reanalysis and saved-report PDF export. The end-to-end smoke test must pass on
 Docker before treating the database integration or user isolation as verified.
 
 ## Dashboard update
@@ -69,11 +66,12 @@ History includes filename search and status filters over the latest 100 jobs.
 New investigations use explicit message/log uploads and optional scope filters.
 Results have timeline, source/scope, and raw JSON tabs, with PDF and JSON exports.
 Polling refreshes history and pending results without rebuilding completed event
-panels. The service still reports queued while the worker holds its processing
-transaction. No fabricated processing percentage or risk score is shown.
+panels. The service reports queued and processing as distinct states. No fabricated processing percentage or risk score is shown.
 
 After rebuilding, hard-refresh the browser. Run `python web/smoke.py` for the live
 session and deployment checks. Visual browser review is pending on the target
 machine; JavaScript syntax and static/session endpoint unit checks passed locally.
 Optional developer checks: install httpx, then run
 `python -m unittest web.test_workspace web.test_pdf -v`.
+
+For the current startup helper and queue behavior, use [RELIABILITY.md](RELIABILITY.md).

@@ -75,7 +75,7 @@ def logout(request: Request):
 def jobs(request: Request):
     user=owner(request)
     with connect() as db:
-        rows=db.execute('SELECT id,created,status,message_name,error,parent_id FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
+        rows=db.execute('SELECT id,created,status,message_name,error,parent_id,attempts,started_at,finished_at FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
     return rows
 
 async def read_upload(file):
@@ -107,7 +107,7 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
 def detail(identifier: UUID,request: Request):
     user=owner(request)
     with connect() as db:
-        row=db.execute('SELECT id,created,status,message_name,report,error,parent_id FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+        row=db.execute('SELECT id,created,status,message_name,report,error,parent_id,attempts,started_at,finished_at FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
     if not row: raise HTTPException(404,'Investigation not found')
     return row
 

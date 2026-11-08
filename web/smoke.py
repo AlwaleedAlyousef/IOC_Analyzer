@@ -25,7 +25,7 @@ except urllib.error.HTTPError as exc:assert exc.code==404
 assert all(row['id']!=job for row in call(b,'/api/jobs'))
 for _ in range(30):
     row=call(a,'/api/jobs/'+job)
-    if row['status']!='queued':break
+    if row['status'] not in ('queued','processing'):break
     time.sleep(1)
 assert row['status']=='completed',row
 assert row['report']['summary']['matched_events']==1
