@@ -9,6 +9,7 @@ a,b=client(),client()
 for c in (a,b):
     call(c,'/api/auth/register',json.dumps({'username':'test-'+uuid.uuid4().hex,'password':uuid.uuid4().hex}).encode())
 assert call(a,'/api/me')['username'].startswith('test-')
+assert call(a,'/api/privacy')['default_mode']=='local'
 for asset in ('workspace.js','workspace.css'):
     with a.open('http://127.0.0.1:8000/static/'+asset) as response:
         assert response.status==200 and response.read()
@@ -39,6 +40,13 @@ for _ in range(30):
 assert row['status']=='completed',row
 assert row['report']['summary']['matched_events']==1
 assert row['report']['reputation']['requested'] is False
+assert row['report']['privacy']['requested_services']==[]
+assert row['report']['privacy']['audit_events']==[]
+assert call(a,'/api/jobs/'+job+'/sharing')['events']==[]
+try:
+    call(b,'/api/jobs/'+job+'/sharing')
+    raise AssertionError('Cross-user sharing audit was allowed')
+except urllib.error.HTTPError as exc:assert exc.code==404
 pdf_url='http://127.0.0.1:8000/api/jobs/'+job+'/pdf'
 with a.open(urllib.request.Request(pdf_url)) as response: assert response.read().startswith(b'%PDF-')
 try:
@@ -59,4 +67,4 @@ try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, version links, logout')
+print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, version links, logout')

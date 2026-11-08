@@ -5,8 +5,12 @@ from .db import connect
 from psycopg.types.json import Jsonb
 from ioc_analyzer.reputation import lookup,now
 
+from .privacy import blocked_result, remote_attempt
+
 
 def query(owner,indicator,kind='sha256'):
+    blocked=blocked_result(owner,'VirusTotal',kind,indicator)
+    if blocked:return blocked
     from ioc_analyzer.reputation_multi import lookup as multi_lookup
     fetch=lookup if kind=='sha256' else lambda value,key: multi_lookup(kind,value,key)
     cache_id=indicator if kind=='sha256' else kind+':'+hashlib.sha256(indicator.encode()).hexdigest()
@@ -27,7 +31,7 @@ def query(owner,indicator,kind='sha256'):
         db.execute('INSERT INTO vt_requests(key_hash) VALUES (%s)',(key_hash,))
         db.execute("DELETE FROM vt_requests WHERE requested_at<now()-interval '2 days'")
     # Commit the quota reservation before making a bounded network request.
-    result=fetch(indicator,key)
+    result=remote_attempt(owner,'VirusTotal',kind,indicator,lambda: fetch(indicator,key))
     if result['status'] in ('found','not_found'):
         with connect() as db:
             db.execute("""INSERT INTO vt_cache(owner,indicator,key_hash,payload) VALUES (%s,%s,%s,%s)

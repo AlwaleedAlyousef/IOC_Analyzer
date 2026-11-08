@@ -42,3 +42,6 @@ $env:IOC_DB_PASSWORD = $password
 & docker compose --env-file $envFile up --build -d
 if ($LASTEXITCODE -ne 0) { throw 'Startup failed. Run docker compose logs --tail 100 web worker db for diagnostics.' }
 Write-Host 'Workspace started: http://localhost:8000'
+
+& docker compose exec -T web python -c "from web.privacy import external_enabled; print('External enrichment policy: ' + ('enabled (review required)' if external_enabled() else 'disabled (local only)'))"
+if ($LASTEXITCODE -ne 0) { throw 'Could not read deployment sharing policy. Check web container logs.' }

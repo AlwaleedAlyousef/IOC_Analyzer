@@ -226,3 +226,15 @@ New investigations support explicit multi-indicator selection. See
 
 Optional selected-IP community report context is available through AbuseIPDB.
 See [web/ABUSEIPDB.md](web/ABUSEIPDB.md) for independent provider results and configuration.
+
+Optional abuse.ch context groups independently selectable URLhaus and ThreatFox
+services under one Auth-Key. See [web/ABUSECH.md](web/ABUSECH.md) for configuration,
+supported indicators, relationship semantics, cache behavior and verification.
+See [ROADMAP.md](ROADMAP.md) for deferred work, including AlienVault OTX.
+
+## Processing and sharing policy
+
+The web deployment now blocks external enrichment by default, even with keys
+configured. See [web/PRIVACY.md](web/PRIVACY.md) for explicit operator enablement,
+review-before-sharing, owner-scoped audit, local reanalysis and policy limits.
+Files are processed on the deployment server; local does not mean browser-only.

@@ -3,13 +3,13 @@
 Run from the project root with Docker Desktop in Linux mode:
 
 ```powershell
-$env:IOC_DB_PASSWORD = [guid]::NewGuid().ToString('N')
-docker compose up --build -d
+powershell -ExecutionPolicy Bypass -File scripts/start.ps1
 ```
 
-Keep the password for subsequent starts of the existing database volume. Set the
-same environment value each time. Changing it does not change an existing database
-password. Do not commit the password. Open http://localhost:8000.
+The helper preserves the existing database password and reads .env. Keep that
+file private and preserve it across updates. Open http://localhost:8000.
+External enrichment is blocked by default; see [PRIVACY.md](PRIVACY.md) for
+operator enablement, reviewed sharing and audit behavior.
 
 Create a username and password (12+ characters). Upload a text/EML message plus
 DNS JSONL and/or Squid logs. Refresh the history after submitting; open a completed

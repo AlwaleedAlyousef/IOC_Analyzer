@@ -1,3 +1,7 @@
+> Deployment privacy policy now takes precedence. External enrichment is disabled
+> by default and requires an explicit server setting plus a fresh sharing review.
+> See [PRIVACY.md](PRIVACY.md), including the updated reanalysis behavior.
+
 # Updated selection workflow
 
 For new investigations, follow [MULTI_INDICATOR.md](MULTI_INDICATOR.md). The SHA-256-only workflow below describes the legacy saved-job policy.
@@ -77,7 +81,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test-reliability.ps1
 python web/smoke.py
 ```
 
-The isolated database suite now has ten tests, including mocked reputation cache,
+The isolated database suite now has 24 tests, including mocked reputation cache,
 quota and missing-key behavior. It never sends real API requests. The smoke test
 keeps enrichment disabled. Local reputation unit tests use a mocked HTTP opener:
 

@@ -42,25 +42,50 @@ def analyze(row):
     obs = extract_eml(data, name) if name.lower().endswith('.eml') else extract(data.decode('utf-8-sig'), name)
     obs['source_file'] = dict(name=name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
     options=dict(row['options'])
+    consent=options.pop('sharing_consent',None)
+    requested_options={key:bool(options.get(key)) for key in ('reputation','abuseipdb','urlhaus','threatfox')}
     enabled=options.pop('reputation',False)
     selection=options.pop('reputation_selection',None)
     abuse_enabled=options.pop('abuseipdb',False)
+    services=[service for option,service in (('urlhaus','URLhaus'),('threatfox','ThreatFox')) if options.pop(option,False)]
     report = investigate(obs,
         parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
         parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
         **options)
-    from ioc_analyzer.reputation import enrich
-    from .reputation_store import query
-    if enabled and selection is not None:
-        from ioc_analyzer.reputation_multi import enrich_selected
-        report['reputation']=enrich_selected(obs,selection,lambda kind,value: query(row['owner'],value,kind))
-    else:
-        report['reputation']=enrich(obs,enabled,lambda indicator: query(row['owner'],indicator))
-    if abuse_enabled:
-        from ioc_analyzer.abuseipdb import enrich as abuse_enrich
-        from .abuse_store import query as abuse_query
-        report['abuseipdb']=abuse_enrich(obs,selection or [],lambda value: abuse_query(row['owner'],value))
+    from .privacy import disclosure_plan,consent_valid,sharing_scope,blocked_result,external_enabled,audit_rows
+    manifest=disclosure_plan(obs,selection or [],requested_options)
+    approved=consent_valid(consent,manifest) and consent.get('message_sha256')==hashlib.sha256(data).hexdigest()
+    job=dict(id=row.get('id','offline'),owner=row.get('owner','offline'))
+    def perform(provider,kind,value,callback):
+        return blocked_result(job['owner'],provider,kind,value) or callback()
+    with sharing_scope(job,manifest,approved):
+        from ioc_analyzer.reputation import enrich
+        from .reputation_store import query
+        if enabled and selection is not None:
+            from ioc_analyzer.reputation_multi import enrich_selected
+            report['reputation']=enrich_selected(obs,selection,lambda kind,value: perform('VirusTotal',kind,value,lambda: query(row['owner'],value,kind)))
+        else:
+            report['reputation']=enrich(obs,enabled,lambda indicator: perform('VirusTotal','sha256',indicator,lambda: query(row['owner'],indicator)))
+        if abuse_enabled:
+            from ioc_analyzer.abuseipdb import enrich as abuse_enrich
+            from .abuse_store import query as abuse_query
+            report['abuseipdb']=abuse_enrich(obs,selection or [],lambda value: perform('AbuseIPDB','ip',value,lambda: abuse_query(row['owner'],value)))
+        if services:
+            from ioc_analyzer.abusech import enrich as abusech_enrich
+            from .abusech_store import query as abusech_query
+            report['abusech']=abusech_enrich(obs,selection or [],services,lambda service,kind,value: perform(service,kind,value,lambda: abusech_query(row['owner'],service,kind,value)))
+    report['privacy']=dict(default_mode='local',external_enrichment_enabled=external_enabled(),
+        requested_services=[name for option,name in (('reputation','VirusTotal'),('abuseipdb','AbuseIPDB'),('urlhaus','URLhaus'),('threatfox','ThreatFox')) if requested_options[option]],
+        consent_valid=approved,consent=consent if approved else None,
+        disclosure=manifest,audit_events=audit_rows(job['id'],job['owner']) if approved and row.get('id') else [],
+        processing_location='Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.')
     return report
+
+
+def provider_issues(report):
+    providers=[report.get(name,{}) for name in ('reputation','abuseipdb')]
+    providers.extend(report.get('abusech',{}).values())
+    return any(item['status'] not in ('found','not_found') for provider in providers for item in provider.get('results',[]))
 
 
 def retry_delay(attempt):
@@ -91,7 +116,7 @@ def process_one():
             else:
                 with db.transaction():
                     db.execute('UPDATE jobs SET status=%s,report=%s,error=NULL,finished_at=now() WHERE id=%s',
-                        ('completed_with_issues' if report['summary']['rejected_rows'] or any(i['status'] not in ('found','not_found') for provider in ('reputation','abuseipdb') for i in report.get(provider,{}).get('results',[])) else 'completed', Jsonb(report), row['id']))
+                        ('completed_with_issues' if report['summary']['rejected_rows'] or provider_issues(report) else 'completed', Jsonb(report), row['id']))
         finally:
             # If the database connection failed, closing it also releases the lock.
             if not db.closed:

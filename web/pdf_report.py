@@ -33,19 +33,21 @@ def render(row):
     table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F0F4FA')),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),9),('LEFTPADDING',(0,0),(-1,-1),12)]))
     story += [table,Spacer(1,16),p('Executive summary','heading')]
     story.append(p(f"The supplied message indicators matched {dns} DNS observations and {proxy} proxy observations. Squid explicitly denied {denied} matching proxy events. These findings describe activity in the supplied logs; they do not establish maliciousness or device compromise." if timeline else 'No matching events were found in the selected scope. Missing matches do not establish safety.'))
-    rep=r.get('reputation',{})
-    if rep.get('requested'):
-        entries=rep.get('results',[])
-        found=sum(i['status']=='found' for i in entries)
-        missing=sum(i['status']=='not_found' for i in entries)
-        unresolved=len(entries)-found-missing
-        story += [p('VirusTotal context','heading'),p(f'{found} existing reports found | {missing} not found | {unresolved} unresolved. Provider detections are not a local compromise verdict. Details follow in the reputation section.','small')]
-    else:story.append(p('VirusTotal lookup was not requested for this saved report.','small'))
-    abuse=r.get('abuseipdb',{})
-    if abuse.get('requested'):
-        entries=abuse.get('results',[])
-        available=sum(i['status']=='found' for i in entries)
-        story += [p('AbuseIPDB context','heading'),p(f'{available} IP checks returned data; {len(entries)-available} unresolved. Community reports are provider context, not proof of local compromise.','small')]
+    story.append(p('External context at a glance','heading'))
+    providers=[('VirusTotal',r.get('reputation',{})),('AbuseIPDB',r.get('abuseipdb',{})),('abuse.ch / URLhaus',r.get('abusech',{}).get('URLhaus',{})),('abuse.ch / ThreatFox',r.get('abusech',{}).get('ThreatFox',{}))]
+    rows=[[p(label,'small') for label in ('Source','Found','Not found','Unresolved','Requested')]]
+    for name,data in providers:
+        results=data.get('results',[])
+        found=sum(item['status']=='found' for item in results)
+        missing=sum(item['status']=='not_found' for item in results)
+        rows.append([p(name,'small'),p(str(found),'small'),p(str(missing),'small'),p(str(len(results)-found-missing),'small'),p('Yes' if data.get('requested') else 'No','small')])
+    context_table=Table(rows,colWidths=[180,65,85,95,85],repeatRows=1)
+    context_table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE6F4')),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#F2F5FA'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),3)]))
+    story += [context_table,p('Found counts reports or relationships, not local incidents. Unsupported, blocked, missing-key and failed lookups are unresolved. No result does not establish safety.','small')]
+    privacy=r.get('privacy')
+    if privacy:
+        story.append(p('Sharing: '+(', '.join(privacy.get('requested_services',[])) or 'Local analysis only')+' | Outbound attempts recorded: '+str(len(privacy.get('audit_events',[])))+'. Files processed on this deployment server.','small'))
+    else:story.append(p('This saved report predates the sharing audit; historical transmission cannot be inferred.','small'))
     def bars(title, values, color):
         chart=Drawing(245,130)
         chart.add(Rect(0,0,245,130,fillColor=colors.HexColor('#F3F6FB'),strokeColor=None))
@@ -104,6 +106,46 @@ def render(row):
                 story += [p('Provider abuse confidence: '+str(item['abuse_confidence_score'])+'/100'),p('Reports in 30 days: '+str(item.get('total_reports') if item.get('total_reports') is not None else 'Unknown')+' | Distinct reporters: '+str(item.get('distinct_reporters') if item.get('distinct_reporters') is not None else 'Unknown')),p('Last reported: '+str(item.get('last_reported_at_utc') or 'Not supplied'),'small')]
             story.append(p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small'))
         story.append(p('A zero score or zero reports does not establish safety. Shared infrastructure and changing address ownership require context.','small'))
+    relation_labels={
+        'direct_url_match':'Direct URL match',
+        'direct_payload_hash_match':'Direct payload hash match',
+        'direct_indicator_match':'Direct indicator match',
+        'url_on_selected_host':'URL on selected host (host relationship)',
+        'payload_download_location':'Provider-reported payload download location',
+        'payload_observed_at_selected_url':'Provider-reported payload at selected URL',
+        'selected_ip_with_observed_port':'Selected IP with provider-observed port',
+        'provider_hash_search_relation':'Provider-reported IOC associated with selected hash'}
+    for service,data in r.get('abusech',{}).items():
+        if not data.get('requested'):continue
+        story += [PageBreak(),p('abuse.ch / '+service,'title'),p(data.get('note',''),'small')]
+        for item in data.get('results',[]):
+            story += [p(item['indicator_type'].upper()+' / '+item['indicator'],'heading'),
+                p('Lookup: '+item['status'].replace('_',' ')+' | Source: '+service),
+                p('Retrieved: '+str(item.get('lookup_time_utc') or 'No request sent')+' | Cached: '+str(item.get('cached',False)),'small'),
+                p('Message occurrence references: '+', '.join(map(str,item['occurrence_indices'])),'small')]
+            if item.get('cache_used_at_utc'):story.append(p('Snapshot reused: '+item['cache_used_at_utc'],'small'))
+            if item.get('reason'):story.append(p(item['reason'],'small'))
+            if item.get('truncated'):story.append(p(f"Showing {len(item['records'])} of {item['returned_relationships']} returned relationships. The provider may also limit results.",'small'))
+            for record in item.get('records',[]):
+                story += [Spacer(1,6),p(relation_labels.get(record['relation'],record['relation']),'heading'),p(record['observed_indicator']),
+                    p('Selected identity or relationship checked against returned fields.' if record['identity_verified'] else 'Provider-reported association; selected identity is not independently echoed in this record.','small')]
+                for key,label in [('matched_sample_hash','Matched sample hash'),('malware_printable','Provider malware label'),('malware','Provider malware identifier'),('signature','Provider payload signature'),('threat_type','Provider threat type'),('threat','Provider threat'),('url_status','URL status'),('provider_confidence','Provider confidence (not an application risk score)'),('id','Provider record ID'),('url_id','URL record ID'),('urlhaus_reference','Provider reference'),('reference','External reference'),('tags','Provider tags')]:
+                    if key in record:story.append(p(label+': '+str(record[key]),'small'))
+                for key in ('first_seen','last_seen','firstseen','lastseen','date_added','last_online'):
+                    if key in record:story.append(p('Provider '+key.replace('_',' ')+' (UTC): '+record[key],'small'))
+        story.append(p('These relationships do not establish local execution, campaign attribution or device compromise. IP selection does not confirm the returned port was observed locally. URLs are evidence text, not download instructions.','small'))
+    if r.get('privacy'):
+        privacy=r['privacy']
+        story += [PageBreak(),p('Privacy and sharing record','title'),p(privacy['processing_location']),p('Requested services: '+(', '.join(privacy.get('requested_services',[])) or 'None (local analysis only)'))]
+        consent=privacy.get('consent')
+        if consent:
+            story += [p('Acknowledged: '+str(consent.get('acknowledged_at_utc')),'small'),p('Review ID: '+str(consent.get('review_id')),'small')]
+        else:story.append(p('No valid reviewed disclosure was recorded for this processing attempt. External requests require deployment permission and valid review.','small'))
+        story.append(p('Outbound attempts','heading'))
+        if not privacy.get('audit_events'):story.append(p('No outbound attempts recorded for this investigation.','small'))
+        for event in privacy.get('audit_events',[]):
+            story += [p(event['provider']+' / '+event['outcome'].replace('_',' '),'heading'),p(event['indicator_type'].upper()+' / '+event['indicator']),p('Recipient: '+event['destination'],'small'),p('Attempt started: '+event['started_at']+' | Finished: '+str(event.get('finished_at') or 'Unknown / interrupted'),'small')]
+        story.append(p('An attempt does not prove provider receipt. Unfinished attempts have unknown outcomes. Cache reuse and blocked requests do not create outbound attempts. The audit contains sensitive indicator values and is not a tamper-proof compliance log.','small'))
     story += [PageBreak(),p('Matching event timeline','title'),p('Ordered by source timestamps. Clock differences and different timestamp meanings limit conclusions about event order.','small')]
     if not timeline:story.append(p('No matching events to display.'))
     for number,item in enumerate(timeline,1):

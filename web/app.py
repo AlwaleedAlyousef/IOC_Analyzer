@@ -10,6 +10,7 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from .db import connect, initialize
+from . import privacy
 
 hasher = PasswordHasher()
 
@@ -86,7 +87,7 @@ async def read_upload(file):
     return data
 
 @app.post('/api/jobs',status_code=202)
-async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form(''),abuseipdb: bool=Form(False)):
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form(''),abuseipdb: bool=Form(False),urlhaus: bool=Form(False),threatfox: bool=Form(False),sharing_review: str=Form(''),sharing_acknowledged: bool=Form(False)):
     user=owner(request)
     from ioc_analyzer.unified import time_bound
     import ipaddress
@@ -99,7 +100,7 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
     msg,d,p=await read_upload(message),await read_upload(dns),await read_upload(proxy)
     if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
     selection=None
-    if reputation or abuseipdb:
+    if reputation or abuseipdb or urlhaus or threatfox:
         import json
         from ioc_analyzer.reputation_multi import validate_selection
         try:
@@ -108,9 +109,13 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
             if abuseipdb and not any(i['kind']=='ip' for i in selected_items):raise ValueError('Select at least one global IP for AbuseIPDB')
             if not selection:raise ValueError('Preview and select at least one indicator')
         except (ValueError,TypeError,RecursionError) as exc:raise HTTPException(400,str(exc))
+    options=dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection,abuseipdb=abuseipdb,urlhaus=urlhaus,threatfox=threatfox)
+    manifest=privacy.disclosure_plan(message_observables(msg,name),selection or [],options) if selection else []
+    if any((reputation,abuseipdb,urlhaus,threatfox)) and not privacy.external_enabled():raise HTTPException(403,'External enrichment is disabled by deployment policy')
     identifier=uuid4()
     with connect() as db:
-        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection,abuseipdb=abuseipdb))))
+        if manifest:options['sharing_consent']=consume_review(db,user,sharing_review,sharing_acknowledged,msg,manifest)
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options) VALUES (%s,%s,%s,%s,%s,%s,%s)',(identifier,user,msg,name,d,p,Jsonb(options)))
     return {'id':str(identifier)}
 
 @app.get('/api/jobs/{identifier}')
@@ -123,14 +128,25 @@ def detail(identifier: UUID,request: Request):
 
 
 @app.post('/api/jobs/{identifier}/rerun',status_code=202)
-def rerun(identifier: UUID,request: Request):
+async def rerun(identifier: UUID,request: Request):
     user=owner(request)
+    body=await request.json()
+    if not isinstance(body,dict):raise HTTPException(400,'Expected request object')
     new_id=uuid4()
     with connect() as db:
-        row=db.execute('SELECT id FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
-        if not row: raise HTTPException(404,'Investigation not found')
-        db.execute("""INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options,parent_id)
-            SELECT %s,owner,message,message_name,dns,proxy,options,id FROM jobs WHERE id=%s AND owner=%s""",(new_id,identifier,user))
+        row=db.execute('SELECT * FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+        if not row:raise HTTPException(404,'Investigation not found')
+        options=dict(row['options']);options.pop('sharing_consent',None)
+        if body.get('local_only') is True:
+            for flag in privacy.PROVIDERS:options[flag]=False
+            options['reputation_selection']=None
+        if any(options.get(flag) for flag in privacy.PROVIDERS):
+            if not privacy.external_enabled():raise HTTPException(403,'External enrichment is disabled; reanalyze locally instead')
+            manifest=privacy.disclosure_plan(message_observables(bytes(row['message']),row['message_name']),options.get('reputation_selection') or [],options)
+            if not manifest:raise HTTPException(409,'Create a new investigation and review selected indicators')
+            options['sharing_consent']=consume_review(db,user,body.get('sharing_review',''),body.get('sharing_acknowledged') is True,bytes(row['message']),manifest)
+        db.execute('INSERT INTO jobs(id,owner,message,message_name,dns,proxy,options,parent_id) VALUES (%s,%s,%s,%s,%s,%s,%s,%s)',
+            (new_id,user,row['message'],row['message_name'],row['dns'],row['proxy'],Jsonb(options),identifier))
     return {'id':str(new_id),'parent_id':str(identifier)}
 
 @app.get('/api/jobs/{identifier}/pdf')
@@ -168,3 +184,58 @@ async def preview(request: Request,message: UploadFile=File(...)):
     from ioc_analyzer.reputation_multi import candidates
     try:return {'candidates':candidates(message_observables(data,name)),'max_selection':3,'preview_limit':100}
     except (ValueError,RecursionError) as exc:raise HTTPException(400,str(exc))
+
+
+def consume_review(db,user,review_id,acknowledged,message,manifest):
+    if not acknowledged:raise HTTPException(400,'Review the disclosure and acknowledge external sharing')
+    try:identifier=UUID(str(review_id))
+    except ValueError:raise HTTPException(400,'A valid sharing review is required')
+    row=db.execute("SELECT * FROM sharing_reviews WHERE id=%s AND owner=%s AND expires>now() AND consumed_at IS NULL FOR UPDATE",(identifier,user)).fetchone()
+    digest=hashlib.sha256(message).hexdigest()
+    if not row or row['message_sha256']!=digest or row['manifest']!=manifest:raise HTTPException(400,'Sharing review expired, was used, or does not match this submission')
+    db.execute('UPDATE sharing_reviews SET consumed_at=now() WHERE id=%s',(identifier,))
+    return dict(version=1,message_sha256=digest,review_id=str(identifier),reviewed_at_utc=row['created'].isoformat(),acknowledged_at_utc=privacy.now(),acknowledged=True,manifest=manifest)
+
+
+def save_review(user,message,name,selection,options):
+    if not privacy.external_enabled():raise HTTPException(403,'External enrichment is disabled by deployment policy')
+    try:manifest=privacy.disclosure_plan(message_observables(message,name),selection,options)
+    except (ValueError,TypeError,RecursionError) as exc:raise HTTPException(400,str(exc))
+    if not manifest:raise HTTPException(400,'Choose providers and indicators before reviewing')
+    identifier=uuid4()
+    with connect() as db:
+        db.execute('DELETE FROM sharing_reviews WHERE owner=%s AND expires<now() AND consumed_at IS NULL',(user,))
+        row=db.execute('INSERT INTO sharing_reviews(id,owner,message_sha256,manifest) VALUES (%s,%s,%s,%s) RETURNING created,expires',
+            (identifier,user,hashlib.sha256(message).hexdigest(),Jsonb(manifest))).fetchone()
+    return dict(review_id=str(identifier),manifest=manifest,expires_at_utc=row['expires'].isoformat(),processing_location=privacy.policy()['processing_location'])
+
+
+@app.get('/api/privacy')
+def privacy_policy(request: Request):
+    owner(request)
+    return privacy.policy()
+
+
+@app.post('/api/sharing-review')
+async def sharing_review(request: Request,message: UploadFile=File(...),reputation_selection: str=Form(''),reputation: bool=Form(False),abuseipdb: bool=Form(False),urlhaus: bool=Form(False),threatfox: bool=Form(False)):
+    import json
+    user=owner(request)
+    data=await read_upload(message)
+    if data is None:raise HTTPException(400,'Supply a message')
+    try:selection=json.loads(reputation_selection)
+    except (ValueError,RecursionError):raise HTTPException(400,'Invalid selection')
+    return save_review(user,data,message.filename or 'message.txt',selection,dict(reputation=reputation,abuseipdb=abuseipdb,urlhaus=urlhaus,threatfox=threatfox))
+
+
+@app.post('/api/jobs/{identifier}/sharing-review')
+def rerun_review(identifier: UUID,request: Request):
+    user=owner(request)
+    with connect() as db:row=db.execute('SELECT message,message_name,options FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
+    if not row:raise HTTPException(404,'Investigation not found')
+    return save_review(user,bytes(row['message']),row['message_name'],row['options'].get('reputation_selection') or [],row['options'])
+
+
+@app.get('/api/jobs/{identifier}/sharing')
+def sharing_history(identifier: UUID,request: Request):
+    detail(identifier,request)
+    return {'events':privacy.audit_rows(identifier,owner(request)),'note':'Entries record outbound attempts, not proof of receipt. An unfinished attempt has an unknown outcome.'}

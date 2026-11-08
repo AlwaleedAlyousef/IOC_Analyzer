@@ -1,3 +1,7 @@
+> Deployment privacy policy now takes precedence. External enrichment is disabled
+> by default and requires an explicit server setting plus a fresh sharing review.
+> See [PRIVACY.md](PRIVACY.md), including the updated reanalysis behavior.
+
 # Explicit multi-indicator reputation lookup
 
 The new creation form requires local preview and explicit selection before any
@@ -44,14 +48,14 @@ reservations remain unchanged. Provider-side limits can still be reached through
 other consumers of the key. Saved results preserve type, selected value, source,
 status, timestamps and original message occurrence references.
 
-Existing saved reports are unchanged. Legacy SHA-256 investigations retain their
-original automatic SHA-256 selection policy on reanalysis. New investigations
-require explicit selection. No other types are added to legacy selections.
+Existing saved reports are unchanged. Legacy automatic SHA-256 investigations require a new investigation with explicit
+selection before external lookups can resume. Reviewed enriched reanalysis needs
+a fresh sharing review. Reanalyze locally clears external provider choices.
 
 PDF now includes provider result counts near the executive summary and detailed
 provider results before the network timeline. No risk score, MITRE mapping or
-AI verdict is inferred from provider reputation. The workspace header now says
-Files stay local / Optional lookups rather than implying every indicator is local.
+AI verdict is inferred from provider reputation. The workspace header states that files are processed on this server. The privacy
+view separately explains external indicator sharing.
 
 ## Verify
 
@@ -60,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test-reliability.ps1
 python web/smoke.py
 ```
 
-The isolated database suite now contains 11 tests, including a selected-IP job and
+The isolated database suite now contains 24 tests, including a selected-IP job and
 cache reuse. Provider calls in that suite are mocked; no real key is used. Smoke
 checks local preview and rejection of a forged selection before creating the
 usual offline job. Unit checks:

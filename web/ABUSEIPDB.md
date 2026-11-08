@@ -1,3 +1,7 @@
+> Deployment privacy policy now takes precedence. External enrichment is disabled
+> by default and requires an explicit server setting plus a fresh sharing review.
+> See [PRIVACY.md](PRIVACY.md), including the updated reanalysis behavior.
+
 # Optional AbuseIPDB context
 
 AbuseIPDB is a second independent source for selected global IP addresses. It
@@ -60,7 +64,7 @@ powershell -ExecutionPolicy Bypass -File scripts/test-reliability.ps1
 python web/smoke.py
 ```
 
-The isolated database suite now has 14 tests, including AbuseIPDB cache owner
+The isolated database suite now has 24 tests, including AbuseIPDB cache owner
 isolation, quota control and operation without VirusTotal. Remote calls in these
 tests are mocked. Live provider validation requires a configured key and a new
 opted-in investigation. It was not performed in development.
