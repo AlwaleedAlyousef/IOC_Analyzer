@@ -4,3 +4,13 @@ venv/
 __pycache__/
 *.pyc
 reports/
+# Local update installers
+/REFINED_UI_UPDATE/
+/CASE_WORKFLOW_UPDATE/
+/ANALYST_NOTE_TAG_UPDATE/
+
+# Installer files previously extracted into the project root
+/payload/
+/apply_update.py
+/manifest.json
+/START_HERE_AR.md
