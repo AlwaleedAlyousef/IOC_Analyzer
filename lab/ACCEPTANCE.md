@@ -119,3 +119,10 @@ They use explicitly synthetic fixtures and a simulated local API;
 they do not replace the Docker/web acceptance run. They check scenario behavior,
 input integrity, no-overwrite handling, local-only options, failure receipts,
 MIME handling and non-persistence of test credentials.
+
+## Interpretation acceptance
+
+Every case checks that the saved interpretation uses the same report identity
+and matching event count. The malformed-row case requires a rejected-source gap;
+the MIME case requires a skipped-attachment gap; the changed-query case must not
+claim a full URL match. These are local-only checks and do not request providers.

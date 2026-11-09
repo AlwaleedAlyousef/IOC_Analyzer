@@ -381,3 +381,31 @@ class QueueIntegrationTests(unittest.TestCase):
                 self.assertEqual(client.get('/api/jobs/'+str(identifier)+'/sharing').status_code,404)
                 self.assertEqual(client.post('/api/jobs/'+str(identifier)+'/sharing-review',headers={'X-IOC-Client':'web'}).status_code,404)
         finally:client.close()
+
+    def test_interpretation_persists_with_original_evidence_references(self):
+        from ioc_analyzer.interpretation import pointer
+        identifier=self.job()
+        process_one()
+        report=self.get(identifier)['report'];view=report['interpretation']
+        self.assertEqual(view['basis_report_id'],report['report_id'])
+        self.assertEqual(view['totals']['matched_events'],report['summary']['matched_events'])
+        reference=view['findings'][0]['event_refs'][0]
+        self.assertEqual(pointer(report,reference['path'])['query_key'],'portal.example')
+        self.assertEqual(reference['line'],1)
+
+    def test_legacy_interpretation_view_and_pdf_do_not_rewrite_saved_json(self):
+        from fastapi.testclient import TestClient
+        from .app import app
+        identifier=self.job();process_one()
+        with connect() as db:db.execute("UPDATE jobs SET report=report-'interpretation' WHERE id=%s",(identifier,))
+        before=self.get(identifier)['report'];client=TestClient(app)
+        try:
+            with patch('web.app.owner',return_value=self.owner),patch('urllib.request.OpenerDirector.open',side_effect=AssertionError('No external request')):
+                result=client.get('/api/jobs/'+str(identifier))
+                self.assertEqual(result.status_code,200)
+                self.assertEqual(result.json()['interpretation_origin'],'derived_from_saved_report')
+                self.assertEqual(result.json()['report'],before)
+                pdf=client.get('/api/jobs/'+str(identifier)+'/pdf')
+                self.assertEqual(pdf.status_code,200);self.assertTrue(pdf.content.startswith(b'%PDF-'))
+            self.assertEqual(self.get(identifier)['report'],before)
+        finally:client.close()

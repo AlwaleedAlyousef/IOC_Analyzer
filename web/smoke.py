@@ -10,7 +10,7 @@ for c in (a,b):
     call(c,'/api/auth/register',json.dumps({'username':'test-'+uuid.uuid4().hex,'password':uuid.uuid4().hex}).encode())
 assert call(a,'/api/me')['username'].startswith('test-')
 assert call(a,'/api/privacy')['default_mode']=='local'
-for asset in ('workspace.js','workspace.css'):
+for asset in ('workspace.js','workspace.css','locale.js','locale-resources.js','readout.js','case-workflow.js','fonts/ibm-plex-sans-arabic-400.woff2'):
     with a.open('http://127.0.0.1:8000/static/'+asset) as response:
         assert response.status==200 and response.read()
 boundary=uuid.uuid4().hex
@@ -39,6 +39,10 @@ for _ in range(30):
     time.sleep(1)
 assert row['status']=='completed',row
 assert row['report']['summary']['matched_events']==1
+assert row['interpretation_origin']=='saved'
+assert row['interpretation']==row['report']['interpretation']
+assert row['interpretation']['totals']['matched_events']==1
+assert row['interpretation']['basis_report_id']==row['report']['report_id']
 assert row['report']['reputation']['requested'] is False
 assert row['report']['privacy']['requested_services']==[]
 assert row['report']['privacy']['audit_events']==[]
@@ -59,12 +63,34 @@ try:
         response.read()
     raise AssertionError('Cross-user PDF allowed')
 except urllib.error.HTTPError as exc: assert exc.code==404
+# Manual analyst records stay separate from the immutable saved investigation.
+case_path='/api/jobs/'+job+'/case'
+profile=call(a,case_path)['profile']
+assert profile['root_job_id']==job and profile['revision']==0
+change=urllib.request.Request('http://127.0.0.1:8000'+case_path,data=json.dumps({'revision':0,'title':'Smoke review','review_status':'in_review'}).encode(),headers={'Content-Type':'application/json','X-IOC-Client':'web'},method='PATCH')
+with a.open(change) as response:assert json.load(response)['revision']==1
+assert next(item for item in call(a,'/api/jobs') if item['id']==job)['has_analyst_note'] is False
+entry={'entry_id':str(uuid.uuid4()),'kind':'assessment','body':'Manual smoke assessment; no automatic verdict.'}
+for _ in range(2):assert call(a,case_path+'/entries',json.dumps(entry).encode())['id']==entry['entry_id']
+assert sum(item['id']==entry['entry_id'] for item in call(a,case_path)['entries'])==1
+assert next(item for item in call(a,'/api/jobs') if item['id']==job)['has_analyst_note'] is True
+for path,payload,method in [(case_path,None,'GET'),(case_path,json.dumps({'revision':1,'title':'forged'}).encode(),'PATCH'),(case_path+'/entries',json.dumps({**entry,'entry_id':str(uuid.uuid4())}).encode(),'POST')]:
+    try:
+        request=urllib.request.Request('http://127.0.0.1:8000'+path,data=payload,headers={'Content-Type':'application/json','X-IOC-Client':'web'},method=method)
+        with b.open(request):pass
+        raise AssertionError('Cross-user analyst records were allowed')
+    except urllib.error.HTTPError as error:assert error.code==404
+assert call(a,'/api/jobs/'+job)['report']==row['report']
 new=call(a,'/api/jobs/'+job+'/rerun',b'{}')
 assert new['parent_id']==job and new['id']!=job
+assert next(item for item in call(a,'/api/jobs') if item['id']==new['id'])['has_analyst_note'] is False
+linked_case=call(a,'/api/jobs/'+new['id']+'/case')
+assert linked_case['profile']['root_job_id']==job and linked_case['profile']['title']=='Smoke review'
+assert any(item['id']==entry['entry_id'] and item['job_id']==job for item in linked_case['entries'])
 assert call(a,'/api/jobs/'+job)['report']==row['report']
 call(a,'/api/logout',b'{}')
 try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, version links, logout')
+print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, saved interpretation, analyst records, analyst note tags, version links, logout')

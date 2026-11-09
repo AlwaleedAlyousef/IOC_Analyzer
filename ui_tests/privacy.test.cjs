@@ -1,0 +1,52 @@
+const {JSDOM}=require('jsdom');
+const fs=require('fs');const assert=require('assert/strict');
+const root=require('path').resolve(__dirname,'..')+'/';
+async function check(enabled){
+ const dom=new JSDOM(fs.readFileSync(root+'web/index.html','utf8'),{url:'http://localhost/',runScripts:'outside-only'});
+ const w=dom.window,d=w.document,requests=[];w.setInterval=()=>0;w.setTimeout=()=>0;
+ w.HTMLDialogElement.prototype.showModal=function(){this.open=true;};
+ w.HTMLDialogElement.prototype.close=function(value){this.returnValue=value;this.open=false;if(this.onclose)this.onclose();};
+ const manifest=[{provider:'URLhaus',destination:'urlhaus-api.abuse.ch',indicator_type:'url',indicator:'https://example.com/Login?token=SECRET',action:'eligible_for_lookup',warnings:['The full URL, including query values, will be disclosed.']}];
+ w.fetch=async(url,options={})=>{
+ requests.push([url,options]);let data;
+ if(url==='/api/me')data={username:'qa-user'};
+ else if(url==='/api/privacy')data={external_enrichment_enabled:enabled,processing_location:'Files are processed on this deployment server.'};
+ else if(url==='/api/jobs'&&!options.method)data=[];
+ else if(url==='/api/preview')data={candidates:[{id:'chosen-url',kind:'url',indicator:manifest[0].indicator,sensitive:true}],max_selection:3};
+ else if(url==='/api/sharing-review')data={review_id:'review-1',manifest,expires_at_utc:'2026-11-08T20:00:00Z',processing_location:'Files are processed on this deployment server.'};
+ else if(url==='/api/jobs'&&options.method==='POST')data={id:'job-id'};
+ else if(url==='/api/jobs/job-id')data={id:'job-id',message_name:'test.txt',created:'2026-11-08T19:00:00Z',status:'queued',attempts:0};
+ else throw Error('Unexpected request '+url);
+ return {ok:true,status:200,json:async()=>data};
+ };
+ for(const f of ['locale-resources.js','locale.js','readout.js'])w.eval(fs.readFileSync(root+'web/static/'+f,'utf8'));w.eval(fs.readFileSync(root+'web/static/workspace.js','utf8'));
+ const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};await settle();
+ assert.equal(d.querySelector('#analysis-mode').value,'local');
+ assert.equal(d.querySelector('#external-services').disabled,true);
+ assert.equal(d.querySelector('#analysis-mode').options[1].disabled,!enabled);
+ if(!enabled){dom.window.close();return;}
+ const mode=d.querySelector('#analysis-mode');mode.value='external';mode.onchange();
+ const toggle=d.querySelector('[name=urlhaus]');toggle.checked=true;toggle.onchange();
+ const message=d.querySelector('[name=message]');Object.defineProperty(message,'files',{value:[new w.File(['https://example.com/Login?token=SECRET'],'message.txt')],configurable:true});
+ Object.defineProperty(d.querySelector('[name=dns]'),'files',{value:[new w.File(['{}'],'dns.jsonl')],configurable:true});
+ await d.querySelector('#preview-indicators').onclick();
+ const choice=d.querySelector('#indicator-selection input');choice.checked=true;choice.onchange();
+ const form=d.querySelector('#investigation-form');
+ let pending=form.onsubmit({preventDefault(){},target:form});await settle();
+ assert.equal(d.querySelector('#sharing-dialog').open,true);
+ assert.ok(d.querySelector('#sharing-manifest').textContent.includes('token=SECRET'));
+ assert.ok(d.querySelector('#sharing-manifest').textContent.includes('urlhaus-api.abuse.ch'));
+ assert.equal(d.querySelector('#sharing-confirm').disabled,true);
+ d.querySelector('#sharing-cancel').onclick();await pending;
+ assert.equal(requests.filter(([url,o])=>url==='/api/jobs'&&o.method==='POST').length,0);
+ pending=form.onsubmit({preventDefault(){},target:form});await settle();
+ d.querySelector('#sharing-ack').checked=true;d.querySelector('#sharing-ack').onchange();
+ assert.equal(d.querySelector('#sharing-confirm').disabled,false);
+ d.querySelector('#sharing-confirm').onclick();await pending;
+ const sent=requests.find(([url,o])=>url==='/api/jobs'&&o.method==='POST')[1].body;
+ assert.equal(sent.get('sharing_review'),'review-1');assert.equal(sent.get('sharing_acknowledged'),'true');
+ assert.equal(d.querySelector('#report-title').textContent,'test.txt');
+ mode.value='local';mode.onchange();assert.equal(toggle.checked,false);assert.equal(d.querySelector('#external-services').disabled,true);
+ dom.window.close();
+}
+(async()=>{await check(false);await check(true);console.log('PASS: disabled/default-local state, exact-recipient disclosure, cancel, acknowledgement, submission and local-mode reset.');})();

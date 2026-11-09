@@ -59,6 +59,9 @@ def evaluate(name,report,reference,files,status):
         'uploaded_source_fingerprints_preserved':all(report['evidence'][source]['source_file']['sha256']==fingerprints[field] for field,source in [('message','observables'),('dns','dns'),('proxy','proxy')]),
         'expected_job_status':status==('completed_with_issues' if name=='malformed-row' else 'completed'),
     }
+    interpretation=report.get('interpretation',{})
+    checks['interpretation_saved_for_this_report']=interpretation.get('basis_report_id')==report['report_id']
+    checks['interpretation_preserves_event_count']=interpretation.get('totals',{}).get('matched_events')==report['summary']['matched_events']
     dns=matched_events(report,'dns');proxy=matched_events(report,'proxy')
     if name=='full-evidence':
         checks.update({'scenario_'+key:value for key,value in verify(report)['checks'].items()})
@@ -91,5 +94,10 @@ def evaluate(name,report,reference,files,status):
             headers_not_used_for_matches=all(not obs['occurrences'][index].get('context','').startswith('header:') for index in matched),
             header_claims_unverified=bool(obs.get('headers')) and all(h['trust']=='unverified_message_content' for h in obs['headers']),
             attachment_skip_disclosed=any(issue.get('reason')=='Attachment not analyzed' for issue in obs['issues']))
-    else:raise ValueError('Unknown acceptance case')
+    if name not in ('full-evidence','time-excluded','query-case-change','malformed-row','duplicate-row','dns-only','mime-envelope'):raise ValueError('Unknown acceptance case')
+    if name=='malformed-row':checks['rejection_explained']=any(g['code']=='rejected_dns' and g['count']==1 for g in interpretation.get('gaps',[]))
+    if name=='mime-envelope':checks['attachment_gap_explained']=any(g['code']=='attachments_skipped' for g in interpretation.get('gaps',[]))
+    if name=='query-case-change':
+        portal=next((row for row in interpretation.get('indicators',[]) if row['value']=='http://portal.lab.test:8080/Login?Token=abc'),{})
+        checks['changed_query_not_described_as_exact']='proxy_url_exact_v1' not in portal.get('rule_event_counts',{}) and portal.get('rule_event_counts',{}).get('proxy_host_exact_v1',0)>0
     return dict(name=name,passed=all(checks.values()),checks=checks)

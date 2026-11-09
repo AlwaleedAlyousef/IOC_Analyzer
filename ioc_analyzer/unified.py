@@ -97,6 +97,8 @@ def main(argv=None):
         report = investigate(obs, parse_dns(read_limited(args.dns),args.dns.name) if args.dns else None,
             parse_squid(read_limited(args.proxy),args.proxy.name) if args.proxy else None,
             args.start,args.end,args.client,args.include_headers)
+        from .interpretation import build
+        report['interpretation']=build(report)
         args.output.parent.mkdir(parents=True,exist_ok=True)
         with args.output.open('x',encoding='utf-8') as stream:
             json.dump(report,stream,indent=2,ensure_ascii=False)

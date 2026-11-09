@@ -76,7 +76,11 @@ def logout(request: Request):
 def jobs(request: Request):
     user=owner(request)
     with connect() as db:
-        rows=db.execute('SELECT id,created,status,message_name,error,parent_id,attempts,started_at,finished_at FROM jobs WHERE owner=%s ORDER BY created DESC LIMIT 100',(user,)).fetchall()
+        rows=db.execute('''SELECT j.id,j.created,j.status,j.message_name,j.error,j.parent_id,
+            j.attempts,j.started_at,j.finished_at,
+            EXISTS (SELECT 1 FROM case_events e WHERE e.job_id=j.id AND e.owner=j.owner
+                AND e.kind IN ('note','assessment')) AS has_analyst_note
+            FROM jobs j WHERE j.owner=%s ORDER BY j.created DESC LIMIT 100''',(user,)).fetchall()
     return rows
 
 async def read_upload(file):
@@ -124,6 +128,9 @@ def detail(identifier: UUID,request: Request):
     with connect() as db:
         row=db.execute('SELECT id,created,status,message_name,report,error,parent_id,attempts,started_at,finished_at FROM jobs WHERE id=%s AND owner=%s',(identifier,user)).fetchone()
     if not row: raise HTTPException(404,'Investigation not found')
+    if row['report']:
+        from ioc_analyzer.interpretation import for_report
+        row['interpretation'],row['interpretation_origin']=for_report(row['report'])
     return row
 
 
@@ -239,3 +246,20 @@ def rerun_review(identifier: UUID,request: Request):
 def sharing_history(identifier: UUID,request: Request):
     detail(identifier,request)
     return {'events':privacy.audit_rows(identifier,owner(request)),'note':'Entries record outbound attempts, not proof of receipt. An unfinished attempt has an unknown outcome.'}
+
+
+# Analyst records never modify saved reports or trigger enrichment.
+from . import case_workflow
+from fastapi import Query
+
+@app.get('/api/jobs/{identifier}/case')
+def case_record(identifier: UUID,request: Request,before: int|None=Query(default=None,ge=1)):
+    return case_workflow.read(owner(request),identifier,before)
+
+@app.patch('/api/jobs/{identifier}/case')
+def change_case(identifier: UUID,change: case_workflow.ProfileChange,request: Request):
+    return case_workflow.update(owner(request),identifier,change)
+
+@app.post('/api/jobs/{identifier}/case/entries',status_code=201)
+def add_case_entry(identifier: UUID,entry: case_workflow.NewEntry,request: Request):
+    return case_workflow.append(owner(request),identifier,entry)

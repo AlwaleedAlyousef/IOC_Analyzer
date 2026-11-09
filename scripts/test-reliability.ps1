@@ -5,11 +5,11 @@ $testDatabase = 'ioc_test_' + [guid]::NewGuid().ToString('N')
 if ($LASTEXITCODE -ne 0) { throw 'Could not create isolated test database.' }
 $testExit = 1
 try {
-    & docker compose exec -T -e "PGDATABASE=$testDatabase" worker python -m unittest web.test_queue_db -v
+    & docker compose exec -T -e "PGDATABASE=$testDatabase" worker python -m unittest web.test_queue_db web.test_case_workflow_db -v
     $testExit = $LASTEXITCODE
 } finally {
     & docker compose exec -T db dropdb -U ioc $testDatabase
     if ($LASTEXITCODE -ne 0) { Write-Warning "Could not remove isolated test database: $testDatabase" }
 }
 if ($testExit -ne 0) { throw 'Reliability checks failed. Application data was not used by these tests.' }
-Write-Host 'PASS: queue and reputation integration checks in an isolated database.'
+Write-Host 'PASS: queue, reputation and analyst-workflow checks in an isolated database.'

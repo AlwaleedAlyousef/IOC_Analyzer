@@ -3,13 +3,14 @@ from datetime import datetime, timezone
 from io import BytesIO
 from pathlib import Path
 from collections import Counter
+from ioc_analyzer.interpretation import for_report,reference_label
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.graphics.shapes import Drawing, Rect, String
 from xml.sax.saxutils import escape
 from reportlab.lib import colors
 from reportlab.lib.styles import ParagraphStyle
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether
+from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, KeepTogether, CondPageBreak
 
 FONT_DIR = Path(__file__).parent / 'fonts'
 pdfmetrics.registerFont(TTFont('ReportSans', str(FONT_DIR / 'DejaVuSans.ttf')))
@@ -18,8 +19,8 @@ pdfmetrics.registerFont(TTFont('ReportSansBold', str(FONT_DIR / 'DejaVuSans-Bold
 RULES={'dns_query_exact_v1':'Domain lookup match','proxy_url_exact_v1':'Full URL match','proxy_host_exact_v1':'Host match only','proxy_connect_host_v1':'Tunnel host match only'}
 
 def render(row):
-    r=row['report'];out=BytesIO();navy=colors.HexColor('#14263D');teal=colors.HexColor('#087F80')
-    styles={name:ParagraphStyle(name,fontName=font,fontSize=size,leading=leading,textColor=color,spaceAfter=8,splitLongWords=True,keepWithNext=name=='heading') for name,font,size,leading,color in [
+    r=row['report'];interpretation,interpretation_origin=for_report(r);out=BytesIO();navy=colors.HexColor('#14263D');teal=colors.HexColor('#087F80')
+    styles={name:ParagraphStyle(name,fontName=font,fontSize=size,leading=leading,textColor=color,spaceAfter=8,splitLongWords=True,keepWithNext=name in ('heading','title')) for name,font,size,leading,color in [
         ('title','ReportSansBold',22,29,navy),('heading','ReportSansBold',12,17,navy),('body','ReportSans',10,15,navy),('small','ReportSans',8,12,colors.HexColor('#536579')),('metric','ReportSansBold',24,30,teal)]}
     def p(value,style='body'):
         safe=str(value).encode('cp1252','backslashreplace').decode('cp1252')
@@ -32,15 +33,15 @@ def render(row):
     table=Table([[p(str(len(timeline)),'metric'),p(str(dns),'metric'),p(str(proxy),'metric')],[p('Matching events','small'),p('DNS observations','small'),p('Proxy observations','small')]],colWidths=[170]*3)
     table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F0F4FA')),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),9),('LEFTPADDING',(0,0),(-1,-1),12)]))
     story += [table,Spacer(1,16),p('Executive summary','heading')]
-    story.append(p(f"The supplied message indicators matched {dns} DNS observations and {proxy} proxy observations. Squid explicitly denied {denied} matching proxy events. These findings describe activity in the supplied logs; they do not establish maliciousness or device compromise." if timeline else 'No matching events were found in the selected scope. Missing matches do not establish safety.'))
+    totals=interpretation['totals']
+    story.append(p(f"The supplied scope contains {totals['matched_events']} matching source events across {totals['matched_indicators']} normalized indicators. DNS matches: {totals['dns_events']}; proxy matches: {totals['proxy_events']}. Observations do not establish user intent, downloads or compromise."))
+    supplied=sum(item['supplied'] for item in interpretation['coverage'])
+    story.append(p(f"Coverage: {supplied}/2 log sources supplied | Rejected rows: {totals['rejected_rows']} | Message extraction notes: {totals['message_notes']} | Attachment parts skipped: {totals['attachment_parts_skipped']}. Review the interpretation section for gaps.",'small'))
     story.append(p('External context at a glance','heading'))
-    providers=[('VirusTotal',r.get('reputation',{})),('AbuseIPDB',r.get('abuseipdb',{})),('abuse.ch / URLhaus',r.get('abusech',{}).get('URLhaus',{})),('abuse.ch / ThreatFox',r.get('abusech',{}).get('ThreatFox',{}))]
     rows=[[p(label,'small') for label in ('Source','Found','Not found','Unresolved','Requested')]]
-    for name,data in providers:
-        results=data.get('results',[])
-        found=sum(item['status']=='found' for item in results)
-        missing=sum(item['status']=='not_found' for item in results)
-        rows.append([p(name,'small'),p(str(found),'small'),p(str(missing),'small'),p(str(len(results)-found-missing),'small'),p('Yes' if data.get('requested') else 'No','small')])
+    for item in interpretation['provider_summary']:
+        name=('abuse.ch / ' if item['provider'] in ('URLhaus','ThreatFox') else '')+item['provider']
+        rows.append([p(name,'small'),p(str(item['found']),'small'),p(str(item['not_found']),'small'),p(str(item['unresolved']),'small'),p('Yes' if item['requested'] else 'No','small')])
     context_table=Table(rows,colWidths=[180,65,85,95,85],repeatRows=1)
     context_table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE6F4')),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#F2F5FA'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),5),('BOTTOMPADDING',(0,0),(-1,-1),3)]))
     story += [context_table,p('Found counts reports or relationships, not local incidents. Unsupported, blocked, missing-key and failed lookups are unresolved. No result does not establish safety.','small')]
@@ -73,12 +74,43 @@ def render(row):
     if not destinations: rows.append([p('No matching destinations','small'),p('0','small')])
     t=Table(rows,colWidths=[390,120],repeatRows=1,hAlign='LEFT')
     t.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE6F4')),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#F2F5FA'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),7),('BOTTOMPADDING',(0,0),(-1,-1),5)]))
-    story += [t,Spacer(1,9),p(f"Data quality: {r['summary']['rejected_rows']} rejected source rows. Counts include repeated rows and are not unique users or transactions. Rule counts describe match groups and may exceed event counts.",'small')]
+    story.append(t)
+    story += [PageBreak(),p('Evidence-linked interpretation','title'),p('Policy: '+interpretation['policy']+' | Basis report: '+str(interpretation['basis_report_id']),'small'),
+        p('Derived from saved evidence for this export. Original saved JSON is unchanged; no provider requests were made.' if interpretation_origin=='derived_from_saved_report' else 'This interpretation is included in the saved JSON report.','small')]
+    for item in interpretation['findings']:
+        story += [p(item['title']+' / '+str(item['event_count']),'heading'),p(item['statement'],'small')]
+        if item['event_refs']:story.append(p('Evidence: '+'; '.join(reference_label(ref) for ref in item['event_refs'][:3]),'small'))
+        if item['event_count']>3:story.append(p('Reference sample shown; complete source events remain in the saved JSON.','small'))
+    story += [PageBreak(),p('Coverage and evidence gaps','title'),p('Source coverage','heading')]
+    for item in interpretation['coverage']:
+        story.append(p(item['source'].upper()+': '+('Supplied' if item['supplied'] else 'Not supplied')+' | Accepted: '+str(item['accepted_rows'] if item['accepted_rows'] is not None else 'Unknown')+' | In scope: '+str(item['in_scope_events'] if item['in_scope_events'] is not None else 'Unknown')+' | Filtered: '+str(item['filtered_events'] if item['filtered_events'] is not None else 'Unknown'),'small'))
+    story += [p('Coverage gaps and review notes','heading')]
+    if not interpretation['gaps']:story.append(p('No additional input diagnostics recorded. Telemetry completeness is not established.','small'))
+    for item in interpretation['gaps']:
+        story += [p(item['title']+' / '+str(item['count']),'heading'),p(item['statement']),p('Evidence: '+'; '.join(reference_label(ref) for ref in item['refs'][:3]),'small')]
+    for note in interpretation['notes']:story.append(p(note,'small'))
+    story += [CondPageBreak(420),Spacer(1,14),p('Indicator overview','title'),p('Normalized message values. Local observation counts and provider context remain separate. An event can support more than one indicator.','small')]
+    story.append(p('Showing '+str(min(50,len(interpretation['indicators'])))+' of '+str(interpretation['totals']['distinct_indicators'])+' distinct values. PDF shows at most 50 rows; the web/interpretation JSON summarizes at most 200. Complete original occurrences and events remain in saved JSON. Long values and references are shortened for display only.','small'))
+    story.append(p('DNS-only means no matching proxy events in the supplied scope. Unsupported indicator types, excluded headers and absent matches do not establish safety.','small'))
+    state_labels={'matched':'Local match','no_match_in_scope':'No match in scope','excluded_header':'Header excluded','not_observable_in_logs':'Not observable in log fields'}
+    indicator_rows=[[p(label,'small') for label in ('Indicator / evidence sample','Local finding','DNS / Proxy','External context')]]
+    for item in interpretation['indicators'][:50]:
+        value=item['value'] if len(item['value'])<=140 else item['value'][:140]+' [display shortened; see JSON]'
+        references=item['event_refs'][:2] or item['occurrence_refs'][:2]
+        linked='; '.join(ref['provider']+': '+ref['status'].replace('_',' ') for ref in item['provider_refs'])
+        if not linked:linked='No linked result' if any(provider['requested'] for provider in interpretation['provider_summary']) else 'Not requested'
+        indicator_rows.append([p(item['kind'].upper()+' / '+value+' | '+ '; '.join(reference_label(ref) for ref in references),'small'),
+            p(state_labels[item['local_state']],'small'),p(str(item['dns_events'])+' / '+str(item['proxy_events']),'small'),p(linked,'small')])
+    if len(indicator_rows)>1:
+        indicator_table=Table(indicator_rows,colWidths=[220,105,50,135],repeatRows=1,hAlign='LEFT')
+        indicator_table.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,0),colors.HexColor('#DCE6F4')),('ROWBACKGROUNDS',(0,1),(-1,-1),[colors.HexColor('#F2F5FA'),colors.white]),('VALIGN',(0,0),(-1,-1),'TOP'),('TOPPADDING',(0,0),(-1,-1),8),('BOTTOMPADDING',(0,0),(-1,-1),6)]))
+        story.append(indicator_table)
+    else:story.append(p('No supported message indicators were extracted.'))
     story += [PageBreak(),p('Review guidance and scope','title')]
     for heading,body in [
         ('1. Validate the observation window','Confirm the selected time range and client address are appropriate. Check log coverage and source clock differences before interpreting the order of events.'),
         ('2. Review the matching evidence','Distinguish full URL matches from host-only and tunnel-host matches. Expand the saved report evidence to review the original source line.'),
-        ('3. Corroborate before responding','Use endpoint telemetry or other evidence before concluding that a download, user action or compromise occurred. A denied request and an origin HTTP 403 are different observations.')]:
+        ('3. Corroborate before responding','Use endpoint telemetry or other evidence before concluding that a download, user action or compromise occurred. A proxy-denied request and a 403 status without that classification are different observations.')]:
         card=Table([[p(heading,'heading')],[p(body)]],colWidths=[510])
         card.setStyle(TableStyle([('BACKGROUND',(0,0),(-1,-1),colors.HexColor('#F3F6FB')),('LEFTPADDING',(0,0),(-1,-1),13),('RIGHTPADDING',(0,0),(-1,-1),13),('TOPPADDING',(0,0),(-1,0),12),('BOTTOMPADDING',(0,-1),(-1,-1),12)]))
         story += [KeepTogether([card]),Spacer(1,12)]

@@ -7,3 +7,5 @@ idna>=3.10,<4
 reportlab>=4.2,<5
 # Used by isolated API integration checks.
 httpx>=0.28,<1
+# Typed request validation for analyst records.
+pydantic>=2,<3

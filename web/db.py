@@ -64,3 +64,6 @@ def initialize():
             started_at timestamptz NOT NULL DEFAULT now(),finished_at timestamptz,
             outcome text NOT NULL DEFAULT 'attempt_started');
             CREATE INDEX IF NOT EXISTS sharing_audit_owner_job ON sharing_audit(owner,job_id,started_at);""")
+
+        from .case_workflow import initialize as initialize_case_workflow
+        initialize_case_workflow(db)

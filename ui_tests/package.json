@@ -1,0 +1,13 @@
+{
+  "name": "ioc-analyzer-ui-checks",
+  "private": true,
+  "scripts": {
+    "test": "node refined_app.test.cjs && node privacy.test.cjs && node case_workflow.test.cjs && node note_tag.test.cjs"
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "devDependencies": {
+    "jsdom": "29.0.0"
+  }
+}

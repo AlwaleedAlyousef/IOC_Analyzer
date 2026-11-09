@@ -34,3 +34,39 @@
   required for each release that changes these paths.
 - Review interpretation, data-quality wording, privacy trace and PDF clarity
   against these cases before prioritizing new features.
+
+## Approved delivery sequence
+
+1. Evidence-linked interpretation: implemented with shared web/JSON/PDF model,
+   indicator overview, evidence navigation and coverage gaps. Current release
+   awaits target-machine database, smoke and live acceptance verification.
+2. Analyst case workflow: pending.
+3. Enterprise deployment/security: pending, including organization controls,
+   retention, backup/restore, secret handling and infrastructure egress policy.
+4. Bespoke design and localization: pending; English remains the current default.
+5. Pilot and product release: pending verification and pilot feedback.
+6. Optional expansion: deferred until the earlier phases are validated.
+
+Completion of interpretation tests does not establish production readiness or
+replace the enterprise deployment/security phase.
+
+
+<!-- refined-ui-update-2026-11 -->
+## Refined interface checkpoint (supersedes earlier deferred-design notes)
+
+The approved refined Casefile/Ledger interface is now integrated with saved report
+data, Arabic/English UI and RTL. Local checks passed; actual-browser visual gates
+and target database/smoke/live acceptance need verification. Arabic PDF remains
+planned. Existing analyst-workflow/enterprise/pilot phases are not marked complete.
+See web/UI_REFINED_VERIFICATION.md for the explicit acceptance checklist.
+
+
+<!-- analyst-workflow-update-2026-11 -->
+## Phase 2 first batch
+
+Case title/status, append-only analyst notes and version-attributed assessments
+are implemented and locally checked. The original ancestor job supplies a stable
+case identity across reanalysis versions. Target SQL/smoke verification remains
+pending. Phase 2 is not complete: comparison, advanced history filters/pagination
+and assignment remain planned. Mobile refinement is owner-deferred.
+See web/ANALYST_WORKFLOW.md for boundaries and acceptance steps.

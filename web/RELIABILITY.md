@@ -53,11 +53,11 @@ powershell -ExecutionPolicy Bypass -File scripts/test-reliability.ps1
 python web/smoke.py
 ```
 
-The first command creates a random ioc_test_ database, executes 24 integration
+The first command creates a random ioc_test_ database, executes 26 integration
 checks, and removes that test database. It does not use application records.
 Checks cover visible processing, exclusive claim, connection-loss recovery,
 interrupted-attempt limits, invalid text, partial logs, retry backoff, and preserving
-completed results (some are combined in one test). Expected: 24 tests OK and a
+completed results (some are combined in one test). Expected: 26 tests OK and a
 PASS line. The smoke test checks the browser API's complete investigation path.
 
 The local workspace did not have Docker/PostgreSQL or PowerShell available.
@@ -85,3 +85,6 @@ References:
 Reputation context adds owner-scoped cache and provider quota checks. See REPUTATION.md.
 
 Sharing consent, audit and policy checks are described in PRIVACY.md.
+
+Interpretation checks additionally verify saved model persistence, evidence path
+resolution and read-only legacy report/PDF rendering. See INTERPRETATION.md.

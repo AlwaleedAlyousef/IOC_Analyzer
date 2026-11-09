@@ -79,6 +79,8 @@ def analyze(row):
         consent_valid=approved,consent=consent if approved else None,
         disclosure=manifest,audit_events=audit_rows(job['id'],job['owner']) if approved and row.get('id') else [],
         processing_location='Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.')
+    from ioc_analyzer.interpretation import build
+    report['interpretation']=build(report)
     return report
 
 
