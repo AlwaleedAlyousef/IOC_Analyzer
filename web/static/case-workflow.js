@@ -42,7 +42,7 @@ el('analyst-close').onclick=()=>el('analyst-dialog').close();
 el('analyst-reload').onclick=()=>load();el('analyst-more').onclick=()=>load(true);
 el('analyst-profile-form').onsubmit=async event=>{
  event.preventDefault();if(!profile||busy)return;const token=epoch,id=job,change={revision:profile.revision,title:el('analyst-case-title').value.trim(),review_status:el('analyst-review-status').value};error('');setBusy(true);
- try{const result=await window.IOCAppAPI('/api/jobs/'+id+'/case',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(change)});if(!active(token,id))return;acceptProfile(result);setBusy(false);await load();}
+ try{const result=await window.IOCAppAPI('/api/jobs/'+id+'/case',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(change)});if(!active(token,id))return;acceptProfile(result);window.dispatchEvent(new CustomEvent('ioc-case-profile-saved'));setBusy(false);await load();}
  catch(e){if(active(token,id))error(e.message);}finally{if(active(token,id))setBusy(false);}
 };
 el('analyst-entry-form').onsubmit=async event=>{

@@ -70,3 +70,11 @@ case identity across reanalysis versions. Target SQL/smoke verification remains
 pending. Phase 2 is not complete: comparison, advanced history filters/pagination
 and assignment remain planned. Mobile refinement is owner-deferred.
 See web/ANALYST_WORKFLOW.md for boundaries and acceptance steps.
+
+
+<!-- case-history-update-2026-11 -->
+## Case history delivery
+
+Implemented title search, independent review/note filters, linked-version grouping
+and server-side history pagination. Target Docker/smoke and desktop review remain
+acceptance gates. Version comparison, mobile refinement and Arabic PDF remain planned.

@@ -32,3 +32,17 @@ html[lang=ar] body{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:17px;
 
 /* Analyst annotations are independent from processing-status badges. */
 .analyst-note-tag{display:inline-flex;align-items:center;gap:6px;max-inline-size:100%;margin-block-start:6px;padding:3px 8px;border:1px solid var(--control);border-radius:5px;background:var(--surface-2);color:var(--text);font-size:14px;line-height:1.6;white-space:normal;font-family:'IBM Plex Sans',sans-serif}html[lang=ar] .analyst-note-tag{font-family:'IBM Plex Sans Arabic',sans-serif}
+
+/* Case history keeps case review separate from processing and exact filenames. */
+#history-view .filterbar{display:grid;grid-template-columns:minmax(240px,2fr) repeat(3,minmax(160px,1fr));gap:12px}
+.history-options{display:flex;flex-wrap:wrap;align-items:center;gap:16px;padding:16px 24px 0}
+.history-options label{display:flex;align-items:center;gap:8px;min-height:40px}
+#history-help,#history-result,#history-error{margin:12px 24px;font-size:14px;max-width:78ch}
+#history-error{border-inline-start:3px solid var(--accent);padding-inline-start:12px}
+.case-history-title{display:block;font-family:var(--body-font,inherit);overflow-wrap:anywhere}
+#history-body .message-cell{min-width:240px}#history-body .message-cell strong{display:block}
+#history-body time{white-space:nowrap;font-size:14px}#history-body td{vertical-align:top}
+#history-body td .open-button{display:block;white-space:nowrap;min-height:40px}
+#history-body .history-review{white-space:nowrap}.history-pagination{padding:16px 24px}
+@media(max-width:1100px){#history-view .filterbar{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#history-view .filterbar{grid-template-columns:minmax(0,1fr)}}

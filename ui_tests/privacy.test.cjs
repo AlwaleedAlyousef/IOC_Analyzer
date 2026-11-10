@@ -11,7 +11,7 @@ async function check(enabled){
  requests.push([url,options]);let data;
  if(url==='/api/me')data={username:'qa-user'};
  else if(url==='/api/privacy')data={external_enrichment_enabled:enabled,processing_location:'Files are processed on this deployment server.'};
- else if(url==='/api/jobs'&&!options.method)data=[];
+ else if(url.startsWith('/api/history?'))data={items:[],counts:{total_versions:0,matching_cases:0,matching_versions:0,annotated_versions:0},next_cursor:null};else if(url==='/api/jobs'&&!options.method)data=[];
  else if(url==='/api/preview')data={candidates:[{id:'chosen-url',kind:'url',indicator:manifest[0].indicator,sensitive:true}],max_selection:3};
  else if(url==='/api/sharing-review')data={review_id:'review-1',manifest,expires_at_utc:'2026-11-08T20:00:00Z',processing_location:'Files are processed on this deployment server.'};
  else if(url==='/api/jobs'&&options.method==='POST')data={id:'job-id'};

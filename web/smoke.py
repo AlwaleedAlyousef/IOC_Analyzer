@@ -88,9 +88,21 @@ linked_case=call(a,'/api/jobs/'+new['id']+'/case')
 assert linked_case['profile']['root_job_id']==job and linked_case['profile']['title']=='Smoke review'
 assert any(item['id']==entry['entry_id'] and item['job_id']==job for item in linked_case['entries'])
 assert call(a,'/api/jobs/'+job)['report']==row['report']
+# Read-only case history: title, shared review and direct-version notes stay distinct.
+history=call(a,'/api/history?q=Smoke%20review')
+case=next(item for item in history['items'] if item['case_id']==job)
+assert case['case_title']=='Smoke review' and case['review_status']=='in_review'
+assert case['version_count']==2 and case['case_has_analyst_note'] is True
+versions=call(a,'/api/history?grouped=false&case_id='+job)['items']
+assert {item['id'] for item in versions}=={job,new['id']}
+assert next(item for item in versions if item['id']==job)['has_analyst_note'] is True
+assert next(item for item in versions if item['id']==new['id'])['has_analyst_note'] is False
+assert all(item['case_id']!=job for item in call(b,'/api/history')['items'])
+assert call(b,'/api/history?case_id='+job)['items']==[]
+assert call(a,'/api/jobs/'+job)['report']==row['report']
 call(a,'/api/logout',b'{}')
 try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, saved interpretation, analyst records, analyst note tags, version links, logout')
+print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, saved interpretation, analyst records, analyst note tags, paged case history, version links, logout')

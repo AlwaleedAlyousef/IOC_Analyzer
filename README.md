@@ -285,3 +285,11 @@ remain future Phase 2 work.
 History now shows a separate Analyst note tag for saved notes/assessments on
 their actual investigation version. Processing-status labels remain unchanged.
 See web/ANALYST_NOTE_TAG.md. Expected target reliability count: 35.
+
+
+<!-- case-history-update-2026-11 -->
+## Case history
+
+Search case titles, filenames and IDs across account-owned history. Processing,
+case review and direct-version analyst notes have separate filters. Linked versions
+can be grouped and browsed with cursor pagination. See web/CASE_HISTORY.md.

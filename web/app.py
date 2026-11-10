@@ -83,6 +83,13 @@ def jobs(request: Request):
             FROM jobs j WHERE j.owner=%s ORDER BY j.created DESC LIMIT 100''',(user,)).fetchall()
     return rows
 
+@app.get('/api/history')
+def investigation_history(request: Request,q: str='',status: str='all',review: str='all',
+        notes: str='all',grouped: bool=True,case_id: UUID|None=None,cursor: str|None=None,limit: int=25):
+    from . import investigation_history as history_store
+    return history_store.read(owner(request),q=q,status=status,review=review,notes=notes,
+        grouped=grouped,case_id=case_id,cursor=cursor,limit=limit)
+
 async def read_upload(file):
     if not file or not file.filename: return None
     data=await file.read(10*1024*1024+1)
