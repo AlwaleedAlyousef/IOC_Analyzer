@@ -141,6 +141,12 @@ def detail(identifier: UUID,request: Request):
     return row
 
 
+@app.get('/api/jobs/{identifier}/comparison')
+def compare_versions(identifier: UUID,request: Request,baseline: UUID|None=None,indicator_page: int=0,event_page: int=0):
+    if not 0<=indicator_page<=1000000 or not 0<=event_page<=1000000:raise HTTPException(422,'Invalid comparison page')
+    from .version_comparison import read
+    return read(owner(request),identifier,baseline,indicator_page,event_page)
+
 @app.post('/api/jobs/{identifier}/rerun',status_code=202)
 async def rerun(identifier: UUID,request: Request):
     user=owner(request)

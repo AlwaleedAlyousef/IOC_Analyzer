@@ -293,3 +293,12 @@ See web/ANALYST_NOTE_TAG.md. Expected target reliability count: 35.
 Search case titles, filenames and IDs across account-owned history. Processing,
 case review and direct-version analyst notes have separate filters. Linked versions
 can be grouped and browsed with cursor pagination. See web/CASE_HISTORY.md.
+
+
+<!-- version-comparison-update-2026-11 -->
+## Saved-version comparison
+
+Completed reanalysis reports offer Compare versions. Inspect original input bytes
+and saved scope before local indicator/record differences. Every evidence action
+opens its own saved version; external snapshots remain separate and optional.
+See web/VERSION_COMPARISON.md. No reanalysis or provider lookup is performed.

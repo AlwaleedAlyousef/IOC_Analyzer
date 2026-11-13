@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IOC Analyzer · Evidence workspace</title><script src="/static/theme.js"></script><link rel="stylesheet" href="/static/fonts/fonts.css"><link rel="stylesheet" href="/static/workspace.css"><script src="/static/locale-resources.js" defer></script><script src="/static/locale.js" defer></script><script src="/static/readout.js" defer></script><script src="/static/workspace.js" defer></script><script src="/static/case-workflow.js" defer></script></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>IOC Analyzer · Evidence workspace</title><script src="/static/theme.js"></script><link rel="stylesheet" href="/static/fonts/fonts.css"><link rel="stylesheet" href="/static/workspace.css"><script src="/static/locale-resources.js" defer></script><script src="/static/locale.js" defer></script><script src="/static/readout.js" defer></script><script src="/static/workspace.js" defer></script><script src="/static/case-workflow.js" defer></script><script src="/static/version-comparison.js" defer></script></head>
 <body>
 <div id="notification" role="status" aria-live="polite" hidden></div>
 <button type="button" class="language-switch auth-language" data-language-toggle>العربية</button><button type="button" class="theme-switch auth-theme" data-theme-toggle aria-pressed="false">Dark mode</button><div id="loading" class="loading">Connecting to your workspace…</div>
@@ -46,4 +46,8 @@
 <label for="analyst-entry-body">Your text</label><textarea id="analyst-entry-body" dir="auto" rows="5" maxlength="8000" required></textarea>
 <p class="muted">Saved records cannot be silently edited or removed. Add a follow-up to correct or clarify an earlier record.</p><button class="primary" id="analyst-entry-save">Add record</button></fieldset></form>
 <section aria-labelledby="analyst-history-title"><h3 id="analyst-history-title">Case activity</h3><div id="analyst-history"></div><button type="button" id="analyst-more" class="secondary" hidden>Load older records</button></section>
+</dialog><dialog id="comparison-dialog" aria-labelledby="comparison-title">
+<div class="comparison-heading"><div><h2 id="comparison-title">Compare saved versions</h2><p class="muted">Read-only comparison · No reanalysis or external requests</p></div><button id="comparison-close" class="secondary" type="button">Close comparison</button></div>
+<div class="comparison-versions"><div><span>Selected version</span><p id="comparison-selected" class="technical-value"></p></div><div><label for="comparison-baseline">Baseline version</label><select id="comparison-baseline" dir="ltr"></select><button id="comparison-more-versions" class="secondary" type="button" hidden>Load more versions</button><p id="comparison-versions-error" role="alert" hidden></p></div></div>
+<p id="comparison-error" role="alert" hidden></p><p id="comparison-loading" role="status" hidden>Comparing saved evidence…</p><div id="comparison-content"></div>
 </dialog></body></html>

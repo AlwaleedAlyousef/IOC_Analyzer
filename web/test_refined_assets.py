@@ -10,7 +10,7 @@ class RefinedAssetTests(unittest.TestCase):
     def setUp(self):self.client=TestClient(app)
     def tearDown(self):self.client.close()
     def test_local_modules_and_arabic_fonts_are_served(self):
-        for name in ['locale-resources.js','locale.js','readout.js','case-workflow.js','workspace.js','workspace.css','fonts/ibm-plex-sans-arabic-400.woff2','fonts/ibm-plex-sans-arabic-500.woff2','fonts/ibm-plex-sans-arabic-600.woff2']:
+        for name in ['locale-resources.js','locale.js','readout.js','case-workflow.js','version-comparison.js','workspace.js','workspace.css','fonts/ibm-plex-sans-arabic-400.woff2','fonts/ibm-plex-sans-arabic-500.woff2','fonts/ibm-plex-sans-arabic-600.woff2']:
             with self.subTest(name=name):
                 response=self.client.get('/static/'+name)
                 self.assertEqual(response.status_code,200)
@@ -25,7 +25,7 @@ class RefinedAssetTests(unittest.TestCase):
         self.assertIn("default-src 'self'",response.headers['content-security-policy'])
     def test_ui_resources_are_text_not_markup_templates(self):
         folder=Path(__file__).parent/'static'
-        for name in ['locale.js','readout.js','workspace.js','case-workflow.js']:
+        for name in ['locale.js','readout.js','workspace.js','case-workflow.js','version-comparison.js']:
             code=(folder/name).read_text()
             self.assertNotIn('.innerHTML',code)
             self.assertNotIn('eval(',code)

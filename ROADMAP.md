@@ -78,3 +78,12 @@ See web/ANALYST_WORKFLOW.md for boundaries and acceptance steps.
 Implemented title search, independent review/note filters, linked-version grouping
 and server-side history pagination. Target Docker/smoke and desktop review remain
 acceptance gates. Version comparison, mobile refinement and Arabic PDF remain planned.
+
+
+<!-- version-comparison-update-2026-11 -->
+## Version comparison delivery
+
+Implemented read-only same-case version comparison: input/scope context, local
+indicator/rule/record differences, paged evidence references and optional external
+snapshots. Target 50-check Docker/smoke and desktop review remain acceptance gates.
+Mobile refinement, Arabic PDF and enterprise operation remain separate milestones.

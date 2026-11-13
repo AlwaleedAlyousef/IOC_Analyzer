@@ -100,9 +100,26 @@ assert next(item for item in versions if item['id']==new['id'])['has_analyst_not
 assert all(item['case_id']!=job for item in call(b,'/api/history')['items'])
 assert call(b,'/api/history?case_id='+job)['items']==[]
 assert call(a,'/api/jobs/'+job)['report']==row['report']
+# Snapshot comparison never starts reanalysis or changes either saved report.
+for _ in range(100):
+    child=call(a,'/api/jobs/'+new['id'])
+    if child['report'] is not None:break
+    if child['status']=='failed':raise AssertionError('Comparison smoke reanalysis failed')
+    time.sleep(0.1)
+else:raise AssertionError('Timed out waiting for the comparison smoke report')
+comparison_path='/api/jobs/'+new['id']+'/comparison'
+comparison=call(a,comparison_path)
+assert comparison['baseline']['id']==job and comparison['selected']['id']==new['id']
+assert comparison['context']=='same' and comparison['indicators']['total_rows']==0 and comparison['events']['total_rows']==0
+try:
+    call(b,comparison_path)
+    raise AssertionError('Cross-owner comparison was allowed')
+except urllib.error.HTTPError as error:assert error.code==404
+assert call(a,'/api/jobs/'+job)['report']==row['report']
+assert call(a,'/api/jobs/'+new['id'])['report']==child['report']
 call(a,'/api/logout',b'{}')
 try:
     call(a,'/api/jobs/'+job)
     raise AssertionError('Logged-out read was allowed')
 except urllib.error.HTTPError as exc:assert exc.code==401
-print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, saved interpretation, analyst records, analyst note tags, paged case history, version links, logout')
+print('PASS: registration, session identity, workspace assets, local preview, selection validation, upload, background processing, saved report, owner isolation, PDF, sharing policy, owner-scoped audit, saved interpretation, analyst records, analyst note tags, paged case history, saved-version comparison, version links, logout')
