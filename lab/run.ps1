@@ -2,8 +2,12 @@ param([string]$OutputDirectory = "")
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+# Windows PowerShell 5.1 turns native stderr into a terminating error under Stop.
+$ErrorActionPreference = 'Continue'
 & docker info *> $null
-if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop with Linux containers, then retry.' }
+$dockerExit = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+if ($dockerExit -ne 0) { throw 'Start Docker Desktop with Linux containers, then retry.' }
 & docker build -t ioc-analyzer-lab -f lab/Dockerfile .
 if ($LASTEXITCODE -ne 0) { throw 'Lab image build failed.' }
 if ($OutputDirectory) {

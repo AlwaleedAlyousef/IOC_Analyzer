@@ -1,8 +1,12 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+# Windows PowerShell 5.1 turns native stderr into a terminating error under Stop.
+$ErrorActionPreference = 'Continue'
 & docker info *> $null
-if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop, then retry.' }
+$dockerExit = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+if ($dockerExit -ne 0) { throw 'Start Docker Desktop, then retry.' }
 $envFile = Join-Path $root '.env'
 $existing = if (Test-Path $envFile) { [IO.File]::ReadAllText($envFile) } else { '' }
 $match = [regex]::Match($existing, '(?m)^IOC_DB_PASSWORD=([a-zA-Z0-9]+)\s*$')
