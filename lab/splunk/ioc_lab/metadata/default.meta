@@ -1,0 +1,3 @@
+# Share the field extractions with every app, so searches from Search & Reporting see them.
+[]
+export = system

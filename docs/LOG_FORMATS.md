@@ -34,10 +34,33 @@ export format: `examples/dns-ecs.jsonl`, `examples/proxy-ecs.jsonl`,
 | proxy: action | `event.action` | `action` |
 | proxy: denied when action is | `blocked`, `denied` | `blocked` |
 
-For Splunk, export the search results as CSV and keep the `_time` column. Splunk
-writes it as ISO 8601 with a time zone offset, which is what the preset expects.
+### Exporting from Splunk
+
+Search the events with CIM field names and export the results as CSV, for example:
+
+```
+index=<your index> sourcetype=<dns sourcetype>
+| eval _time=strftime(_time, "%Y-%m-%dT%H:%M:%S.%6N%:z")
+| table _time src query record_type reply_code
+```
+
+```
+index=<your index> sourcetype=<proxy sourcetype>
+| eval _time=strftime(_time, "%Y-%m-%dT%H:%M:%S.%6N%:z")
+| table _time src http_method url dest status action bytes
+```
+
+The `eval` line is recommended. Checked with Splunk 10.6:
+
+- Without it, Splunk writes `_time` as `2026-11-07 08:59:59.000 GMT`: milliseconds
+  only, with the time zone of the Splunk user. IOC Analyzer accepts this when the
+  zone is UTC/GMT or a numeric offset (Splunk writes `+03` for Asia/Riyadh).
+  Zone names such as `EST` are ambiguous and those rows are rejected, not guessed.
+- With it, `_time` keeps microseconds and a numeric offset in any user time zone.
+
 Rename fields in the search (`| rename ...`) if your data uses other names, or use
-a custom mapping.
+a custom mapping. The local Splunk lab in [lab/splunk](../lab/splunk/README.md)
+reproduces these exports.
 
 ## Custom mapping
 
@@ -90,8 +113,10 @@ first, so flattened exports also work.
   can see how each record was interpreted.
 - **Host-only proxy records** (no URL) can support host matches only. They are
   marked with a warning, and a full-URL match is not claimed.
-- **Missing request method** is recorded as `-` with a warning. CONNECT records with
-  a 2xx status are reported as tunnels, as in Squid.
+- **Missing request method** is recorded as `-` with a warning. A record whose method
+  is `-` (a transaction without a request line, as Squid logs it) is kept as evidence
+  but never matched, as in the Squid parser. CONNECT records with a 2xx status are
+  reported as tunnels, as in Squid.
 - Multi-line quoted CSV values are not supported. The file limit is 10 MiB and the
   line limit 1 MiB, as for native logs.
 

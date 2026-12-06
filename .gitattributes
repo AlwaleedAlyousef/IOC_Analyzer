@@ -3,3 +3,4 @@
 
 # Evidence fixtures are hashed: keep their exact bytes on every platform.
 examples/** -text
+tests/fixtures/** -text

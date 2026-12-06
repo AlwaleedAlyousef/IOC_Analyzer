@@ -45,6 +45,8 @@ MAPPING_KEYS = {'format', 'fields', 'timestamp_format', 'denied_values'}
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 NUMBER = re.compile(r'-?[0-9]{1,15}(?:\.[0-9]{1,9})?')
 METHOD = re.compile(r'[A-Z][A-Z0-9_-]*')
+SUFFIXED_TIME = re.compile(r'([0-9]{4}-[0-9]{2}-[0-9]{2}[ T][0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]{1,6})?) ([A-Za-z]{1,6}|[+-][0-9]{2}(?::?[0-9]{2})?)')
+OFFSET = re.compile(r'([+-][0-9]{2}):?([0-9]{2})?')
 NOTES = {
     'dns': 'DNS observations from an exported record do not prove a website visit or compromise. Client IP is not a stable device identity.',
     'proxy': 'Proxy observations from an exported record do not prove user intent, a download or compromise. Client IP is not a stable device identity.',
@@ -114,6 +116,26 @@ def text(value, field):
     return value or None
 
 
+def zoned_text(raw):
+    """Return ISO 8601 text for a timestamp, keeping its zone exactly.
+
+    Besides ISO 8601 this accepts the time zone suffix that Splunk writes in CSV
+    exports ("2026-11-07 08:59:59.000 GMT", or "+03" for zones without a common
+    abbreviation). Only UTC/GMT/Z and numeric offsets are accepted: abbreviations
+    such as EST or AST are ambiguous and are rejected, not guessed.
+    """
+    suffix = SUFFIXED_TIME.fullmatch(raw)
+    if not suffix:
+        return raw[:-1] + '+00:00' if raw.endswith(('Z', 'z')) else raw
+    moment, zone = suffix.groups()
+    if zone.upper() in ('UTC', 'GMT', 'Z'):
+        return moment + '+00:00'
+    offset = OFFSET.fullmatch(zone)
+    if offset:
+        return moment + f'{offset.group(1)}:{offset.group(2) or "00"}'
+    raise ValueError(f'timestamp zone {zone[:10]} is ambiguous; export times in UTC or with a numeric offset')
+
+
 def parse_time(value, timestamp_format):
     raw = text(value, 'timestamp')
     if raw is None:
@@ -126,8 +148,9 @@ def parse_time(value, timestamp_format):
         if timestamp_format == 'epoch_ms':
             epoch, raw = epoch / 1000, str(epoch / 1000)
     else:
+        iso = zoned_text(raw)
         try:
-            stamp = datetime.fromisoformat(raw[:-1] + '+00:00' if raw.endswith(('Z', 'z')) else raw)
+            stamp = datetime.fromisoformat(iso)
         except ValueError:
             raise ValueError('timestamp must be ISO 8601 or a Unix epoch number') from None
         if stamp.tzinfo is None:
@@ -183,9 +206,14 @@ def proxy_event(record, mapping):
     status = int(status)
     warnings = []
     method = text(get('method'), 'method')
+    no_request = method == '-'
     if method is None:
         method = '-'
         warnings.append('Request method not supplied by the export')
+    elif no_request:
+        # The proxy logged a transaction without a request line (Squid writes "-").
+        # Keep it as evidence, as the native Squid parser does, but never match it.
+        warnings.append('Missing request method; transaction retained without destination matching')
     else:
         method = method.upper()
         if not METHOD.fullmatch(method):
@@ -195,7 +223,9 @@ def proxy_event(record, mapping):
         raise ValueError('Missing url and host')
     host_value, url_key, port = None, None, None
     try:
-        if url is not None:
+        if no_request:
+            target = url if url is not None else host
+        elif url is not None:
             target = url
             host_value, url_key, port = target_keys('CONNECT' if method == 'CONNECT' else 'GET', url)
         else:

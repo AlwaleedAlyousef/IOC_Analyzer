@@ -62,6 +62,9 @@ byte-exact on every platform. Limitation: one source per lane in an investigatio
 
 ### Phase 3: Generic file input
 
+Status: done. A real Splunk 10.6 CSV export gave the same matches and rows as the
+original Zeek/Squid logs on 2026-12-06 (`lab/splunk/`), and live acceptance passed.
+
 - One generic CSV/JSON adapter with an explicit field mapping, covering exports
   from SIEMs, firewalls and proxies.
 - Vendor-specific file parsers (FortiGate, Palo Alto, Windows DNS) are **not**
@@ -75,9 +78,10 @@ and Splunk CIM CSV (Network Resolution and Web) and a custom mapping for any oth
 CSV or JSON Lines export ([guide](docs/LOG_FORMATS.md)). ECS and Splunk CIM exports
 of the bundled Zeek/Squid events give the same matches, timeline and findings
 (`tests/test_mapped.py`, `web/test_source_formats.py`). The mapping is saved in the
-report as provenance. Remaining before done: an investigation with an export from
-a real tool (not derived from the bundled fixtures) and live acceptance on the
-target deployment. User-facing wording no longer names Squid for proxy evidence.
+report as provenance. User-facing wording no longer names Squid for proxy evidence.
+Real Splunk exports led to two parser changes: Splunk's `_time` format with a zone
+suffix (`GMT`, `+03`) is accepted and ambiguous zone names are refused, and proxy
+rows without a request method are kept as in the Squid parser.
 
 ### Before Phase 4: Splunk data check
 

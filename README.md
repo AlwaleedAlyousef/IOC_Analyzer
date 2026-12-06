@@ -158,6 +158,9 @@ live Zeek/Squid validation and seven derived web scenarios are available through
 powershell -ExecutionPolicy Bypass -File scripts/test-investigation.ps1
 ```
 
+Real Splunk CSV exports are checked against the original logs in a local Splunk
+lab ([lab/splunk](lab/splunk/README.md)).
+
 GitHub Actions runs the core, web, database and interface suites on every push
 and pull request, on Linux and Windows (`.github/workflows/tests.yml`).
 

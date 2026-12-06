@@ -208,3 +208,79 @@ class CustomMappingTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+SPLUNK = Path(__file__).resolve().parent / 'fixtures' / 'splunk'
+
+
+def match_facts(report):
+    """Each match as what it says about the network, in any row order."""
+    facts = []
+    for match in report['matches']:
+        event = report['evidence'][match['source']]['events'][match['event_index']]
+        detail = ((event['query'], event.get('rcode_name')) if match['source'] == 'dns' else
+                  (event['method'], event['target'], event['http_status'], event['observation']))
+        facts.append((match['source'], match['rule'], event['client_ip']) + detail)
+    return sorted(facts)
+
+
+class RealSplunkExportTests(unittest.TestCase):
+    """CSV written by Splunk 10.6 from the bundled Zeek/Squid logs (lab/splunk/check.py)."""
+
+    def investigate_export(self, variant):
+        load = lambda lane: sources.parse_source(lane, (SPLUNK / f'{lane}-{variant}.csv').read_bytes(),
+                                                 f'{lane}-{variant}.csv', 'splunk-cim-csv')
+        report = investigate(MESSAGE, load('dns'), load('proxy'))
+        report['interpretation'] = build(report)
+        return report
+
+    def test_splunk_exports_reach_the_native_matches(self):
+        native = run('zeek-dns-jsonl', 'squid-native')
+        for variant in ('default-time', 'precise-time'):
+            with self.subTest(variant):
+                report = self.investigate_export(variant)
+                self.assertEqual(match_facts(report), match_facts(native))
+                self.assertEqual(report['summary']['rejected_rows'], 0)
+                self.assertEqual(report['summary']['matched_events'], native['summary']['matched_events'])
+
+    def test_default_splunk_time_keeps_milliseconds_and_precise_time_keeps_microseconds(self):
+        native = sorted(Decimal(e['timestamp_epoch']) for e in run('zeek-dns-jsonl', 'squid-native')['evidence']['dns']['events'])
+        for variant, tolerance in (('default-time', Decimal('0.001')), ('precise-time', Decimal('0'))):
+            with self.subTest(variant):
+                exported = sorted(Decimal(e['timestamp_epoch']) for e in self.investigate_export(variant)['evidence']['dns']['events'])
+                self.assertEqual(len(exported), len(native))
+                self.assertTrue(all(abs(a - b) <= tolerance for a, b in zip(native, exported)))
+
+
+class SplunkTimeTests(unittest.TestCase):
+    MAPPING = dict(format='csv', fields=dict(timestamp='_time', client_ip='src', query='query'))
+
+    def epoch(self, value):
+        report = parse('dns', self.MAPPING, f'_time,src,query\n"{value}",192.0.2.1,portal.example\n')
+        if report['issues']:
+            return report['issues'][0]['reason']
+        return Decimal(report['events'][0]['timestamp_epoch'])
+
+    def test_zone_suffixes_written_by_splunk(self):
+        expected = Decimal('1794041999.5')
+        for value in ('2026-11-07 08:59:59.500 GMT', '2026-11-07 08:59:59.500 UTC', '2026-11-07 11:59:59.500 +03',
+                      '2026-11-07 11:59:59.500 +0300', '2026-11-07 03:59:59.500 -05:00', '2026-11-07T08:59:59.500 Z'):
+            with self.subTest(value):
+                self.assertEqual(self.epoch(value), expected)
+
+    def test_zone_names_that_are_ambiguous_are_refused(self):
+        for value in ('2026-11-07 03:59:59.500 EST', '2026-11-07 11:59:59.500 AST'):
+            with self.subTest(value):
+                self.assertIn('ambiguous', self.epoch(value))
+        self.assertIn('no time zone', self.epoch('2026-11-07 08:59:59.500'))
+
+
+class ProxyWithoutRequestTests(unittest.TestCase):
+    def test_dash_method_is_kept_but_never_matched(self):
+        mapping = dict(format='csv', fields=dict(timestamp='t', client_ip='ip', method='m', url='u', host='h', http_status='s'))
+        report = parse('proxy', mapping, 't,ip,m,u,h,s\n1,127.0.0.1,-,error:transaction-end-before-headers,error,000\n')
+        self.assertFalse(report['issues'])
+        event = report['events'][0]
+        self.assertEqual((event['method'], event['http_status'], event['host_key'], event['url_key']), ('-', 0, None, None))
+        self.assertEqual(event['target'], 'error:transaction-end-before-headers')
+        self.assertTrue(any('Missing request method' in w for w in event['warnings']))
