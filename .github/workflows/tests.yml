@@ -1,0 +1,95 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Core and web (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Windows is the supported desktop host; Linux matches the containers.
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            web/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r requirements.txt -r web/requirements.txt
+      - name: Core tests
+        run: python -m unittest discover -s tests -v
+      - name: Web tests without a database
+        run: |
+          modules=$(ls web/test_*.py | grep -v '_db\.py$' | sed 's#/#.#; s#\.py$##')
+          python -m unittest $modules -v
+
+  database:
+    name: Database integration
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: ioc
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: ioc_test_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ioc"
+          --health-interval 3s
+          --health-retries 20
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: '5432'
+      PGUSER: ioc
+      PGPASSWORD: ci-only-password
+      PGDATABASE: ioc_test_ci
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: web/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r web/requirements.txt
+      - name: Database tests
+        run: |
+          modules=$(ls web/test_*_db.py | sed 's#/#.#; s#\.py$##')
+          python -m unittest $modules -v
+
+  ui:
+    name: Interface
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui_tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: ui_tests/package-lock.json
+      - run: npm ci
+      - run: npm test

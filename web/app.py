@@ -7,12 +7,12 @@ from argon2 import PasswordHasher
 from argon2.exceptions import VerificationError
 from fastapi import FastAPI, Request, HTTPException, UploadFile, File, Form
 from fastapi.responses import HTMLResponse, JSONResponse
-from psycopg.errors import UniqueViolation
 from psycopg.types.json import Jsonb
 from .db import connect, initialize
-from . import privacy
+from . import auth_guard, privacy
 
 hasher = PasswordHasher()
+UNKNOWN_ACCOUNT_HASH = hasher.hash(secrets.token_urlsafe(32))
 
 @asynccontextmanager
 async def lifespan(app):
@@ -43,25 +43,51 @@ def owner(request):
 def home():
     return (Path(__file__).parent / 'index.html').read_text(encoding='utf-8')
 
+def password_matches(row,password):
+    """Verify against a placeholder for unknown accounts so timing does not reveal them."""
+    try:
+        return hasher.verify(row['password'] if row else UNKNOWN_ACCOUNT_HASH,password) and bool(row)
+    except VerificationError:
+        return False
+
+@app.get('/api/registration')
+def registration():
+    with connect() as db:
+        return {'registration_open':auth_guard.registration_open(db)}
+
 @app.post('/api/auth/{action}')
 async def auth(action: str, request: Request):
     if action not in ('register','login'): raise HTTPException(404)
     body=await request.json()
-    username=str(body.get('username','')).strip().lower()
+    username=auth_guard.normalize_username(body.get('username',''))
     password=str(body.get('password',''))
-    if not 3<=len(username)<=80 or not 12<=len(password)<=128:
-        raise HTTPException(400,'Username: 3–80 characters. Password: 12–128 characters.')
+    if not auth_guard.valid_credentials(username,password):
+        raise HTTPException(400,auth_guard.CREDENTIAL_RULES)
+    client=request.client.host if request.client else 'unknown'
+    outcome=None
+    # Decide inside one transaction and raise afterwards: raising inside the block
+    # would roll back the recorded failure.
     with connect() as db:
-        if action=='register':
-            try:
+        auth_guard.lock_account(db,username)
+        if action=='register': auth_guard.lock_registration(db)
+        if auth_guard.blocked(db,username,client): outcome='blocked'
+        elif action=='register' and not auth_guard.registration_open(db): outcome='closed'
+        elif action=='register' and db.execute('SELECT 1 FROM users WHERE username=%s',(username,)).fetchone(): outcome='taken'
+        else:
+            if action=='register':
                 db.execute('INSERT INTO users VALUES (%s,%s,%s)',(uuid4(),username,hasher.hash(password)))
-            except UniqueViolation: raise HTTPException(409,'Username unavailable')
-        row=db.execute('SELECT * FROM users WHERE username=%s',(username,)).fetchone()
-        try:
-            if not row or not hasher.verify(row['password'],password): raise HTTPException(401,'Invalid credentials')
-        except VerificationError: raise HTTPException(401,'Invalid credentials')
-        token=secrets.token_urlsafe(32)
-        db.execute("INSERT INTO sessions VALUES (%s,%s,now()+interval '8 hours')",(hashlib.sha256(token.encode()).hexdigest(),row['id']))
+            row=db.execute('SELECT * FROM users WHERE username=%s',(username,)).fetchone()
+            if not password_matches(row,password): outcome='invalid'
+            else:
+                auth_guard.clear_account(db,username)
+                token=secrets.token_urlsafe(32)
+                db.execute("INSERT INTO sessions VALUES (%s,%s,now()+interval '8 hours')",(hashlib.sha256(token.encode()).hexdigest(),row['id']))
+        if outcome in ('invalid','taken'): auth_guard.record_failure(db,username,client)
+    if outcome=='blocked':
+        raise HTTPException(429,auth_guard.BLOCKED_MESSAGE,headers={'Retry-After':str(auth_guard.WINDOW_MINUTES*60)})
+    if outcome=='closed': raise HTTPException(403,auth_guard.CLOSED_MESSAGE)
+    if outcome=='taken': raise HTTPException(409,'Username unavailable')
+    if outcome=='invalid': raise HTTPException(401,'Invalid credentials')
     response=JSONResponse({'username':username})
     response.set_cookie('session',token,httponly=True,samesite='strict',max_age=28800)
     return response

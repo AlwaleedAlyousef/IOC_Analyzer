@@ -1,13 +1,16 @@
 """Run against the local Docker deployment; creates two test accounts and one job."""
 import http.cookiejar,json,time,uuid,urllib.request,urllib.error
+from provision import create_test_account
 
 def client():return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
 def call(c,path,data=None,kind='application/json'):
     req=urllib.request.Request('http://127.0.0.1:8000'+path,data=data,headers={'Content-Type':kind,'X-IOC-Client':'web'})
     with c.open(req,timeout=20) as r:return json.load(r)
 a,b=client(),client()
+# Accounts are created by the administrator command, so smoke works with closed registration.
 for c in (a,b):
-    call(c,'/api/auth/register',json.dumps({'username':'test-'+uuid.uuid4().hex,'password':uuid.uuid4().hex}).encode())
+    username,password=create_test_account('test')
+    call(c,'/api/auth/login',json.dumps({'username':username,'password':password}).encode())
 assert call(a,'/api/me')['username'].startswith('test-')
 assert call(a,'/api/privacy')['default_mode']=='local'
 for asset in ('workspace.js','workspace.css','locale.js','locale-resources.js','readout.js','case-workflow.js','fonts/ibm-plex-sans-arabic-400.woff2'):
