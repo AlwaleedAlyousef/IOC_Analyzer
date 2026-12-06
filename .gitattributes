@@ -1,2 +1,5 @@
 # Auto detect text files and perform LF normalization
 * text=auto
+
+# Evidence fixtures are hashed: keep their exact bytes on every platform.
+examples/** -text

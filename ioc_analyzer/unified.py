@@ -9,10 +9,8 @@ from pathlib import Path
 from uuid import uuid4
 from .core import extract
 from .email_input import extract_eml
-from .investigate import match_dns, read_limited
-from .investigate_proxy import match_proxy
-from .zeek_dns import parse_dns
-from .squid import parse_squid
+from .investigate import read_limited
+from .sources import LANES, parse_source, validate
 
 
 def time_bound(value):
@@ -26,7 +24,8 @@ def time_bound(value):
 
 
 def investigate(observables, dns=None, proxy=None, start=None, end=None, client=None, include_headers=False):
-    if dns is None and proxy is None:
+    supplied = {lane: parsed for lane, parsed in (('dns', dns), ('proxy', proxy)) if parsed is not None}
+    if not supplied:
         raise ValueError('Supply at least one DNS or proxy log')
     lower, upper = time_bound(start), time_bound(end)
     if lower is not None and upper is not None and lower > upper:
@@ -34,9 +33,13 @@ def investigate(observables, dns=None, proxy=None, start=None, end=None, client=
     client = str(ipaddress.ip_address(client)) if client else None
     evidence = dict(observables=observables)
     matches, timeline, counts, exclusions = [], [], {}, {}
-    for source, parsed, matcher in (('dns', dns, match_dns), ('proxy', proxy, match_proxy)):
+    # Lanes run in a fixed order; only the lane contract fields are used below.
+    for source, lane in LANES.items():
+        parsed = supplied.get(source)
         if parsed is None:
             continue
+        validate(source, parsed)
+        matcher = lane.match
         evidence[source] = parsed
         original_indices = []
         for index, event in enumerate(parsed['events']):
@@ -94,8 +97,8 @@ def main(argv=None):
         data = read_limited(args.input)
         obs = extract_eml(data,args.input.name) if args.input.suffix.lower()=='.eml' else extract(data.decode('utf-8-sig'),args.input.name)
         obs['source_file'] = dict(name=args.input.name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
-        report = investigate(obs, parse_dns(read_limited(args.dns),args.dns.name) if args.dns else None,
-            parse_squid(read_limited(args.proxy),args.proxy.name) if args.proxy else None,
+        report = investigate(obs, parse_source('dns',read_limited(args.dns),args.dns.name) if args.dns else None,
+            parse_source('proxy',read_limited(args.proxy),args.proxy.name) if args.proxy else None,
             args.start,args.end,args.client,args.include_headers)
         from .interpretation import build
         report['interpretation']=build(report)

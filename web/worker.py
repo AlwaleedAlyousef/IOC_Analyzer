@@ -7,8 +7,7 @@ from psycopg.types.json import Jsonb
 from .db import connect, initialize
 from ioc_analyzer.core import extract
 from ioc_analyzer.email_input import extract_eml
-from ioc_analyzer.zeek_dns import parse_dns
-from ioc_analyzer.squid import parse_squid
+from ioc_analyzer.sources import parse_source
 from ioc_analyzer.unified import investigate
 
 MAX_ATTEMPTS = 3
@@ -49,8 +48,8 @@ def analyze(row):
     abuse_enabled=options.pop('abuseipdb',False)
     services=[service for option,service in (('urlhaus','URLhaus'),('threatfox','ThreatFox')) if options.pop(option,False)]
     report = investigate(obs,
-        parse_dns(bytes(row['dns']), 'dns.log') if row['dns'] is not None else None,
-        parse_squid(bytes(row['proxy']), 'access.log') if row['proxy'] is not None else None,
+        parse_source('dns', bytes(row['dns'])) if row['dns'] is not None else None,
+        parse_source('proxy', bytes(row['proxy'])) if row['proxy'] is not None else None,
         **options)
     from .privacy import disclosure_plan,consent_valid,sharing_scope,blocked_result,external_enabled,audit_rows
     manifest=disclosure_plan(obs,selection or [],requested_options)

@@ -161,12 +161,14 @@ See [lab methodology and outputs](lab/ACCEPTANCE.md).
 | Area | Implementation / reference |
 | --- | --- |
 | Local parsing and correlation | Python modules in `ioc_analyzer/` |
+| Evidence sources | Adapters and the lane contract in `ioc_analyzer/sources.py`; saved-report regression in `web/test_golden_reports.py` |
 | Application and persistence | FastAPI web + worker, PostgreSQL JSONB; `web/`, `compose.yaml` |
 | Interface and checks | HTML/CSS/JavaScript; local fonts; `ui_tests/` |
 | Analyst workflow | [Case records](web/ANALYST_WORKFLOW.md), [history](web/CASE_HISTORY.md), [version comparison](web/VERSION_COMPARISON.md) |
 | Detailed result semantics | [Interpretation](web/INTERPRETATION.md), [privacy](web/PRIVACY.md) |
 | Planned work | [Roadmap](ROADMAP.md) |
 
-The project stays focused on understanding supplied evidence. Additional providers,
-AI assistance and SIEM connectors are future options conditioned on demonstrated
-need, not capabilities claimed by this release.
+The project stays focused on one question: did anything in the supplied evidence
+contact what a suspicious message contains. Generic file input and a first SIEM
+connector are planned in the [roadmap](ROADMAP.md); they are not capabilities of
+this release.
