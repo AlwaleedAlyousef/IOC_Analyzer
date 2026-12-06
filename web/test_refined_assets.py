@@ -26,7 +26,7 @@ class RefinedAssetTests(unittest.TestCase):
     def test_ui_resources_are_text_not_markup_templates(self):
         folder=Path(__file__).parent/'static'
         for name in ['locale.js','readout.js','workspace.js','case-workflow.js','version-comparison.js']:
-            code=(folder/name).read_text()
+            code=(folder/name).read_text(encoding="utf-8")
             self.assertNotIn('.innerHTML',code)
             self.assertNotIn('eval(',code)
             self.assertNotIn('new Function',code)

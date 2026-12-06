@@ -20,7 +20,7 @@ async function check(enabled){
  return {ok:true,status:200,json:async()=>data};
  };
  for(const f of ['locale-resources.js','locale.js','readout.js'])w.eval(fs.readFileSync(root+'web/static/'+f,'utf8'));w.eval(fs.readFileSync(root+'web/static/workspace.js','utf8'));
- const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();};await settle();
+ const settle=async()=>{for(let i=0;i<20;i++)await Promise.resolve();await new Promise(r=>setImmediate(r));};await settle();
  assert.equal(d.querySelector('#analysis-mode').value,'local');
  assert.equal(d.querySelector('#external-services').disabled,true);
  assert.equal(d.querySelector('#analysis-mode').options[1].disabled,!enabled);

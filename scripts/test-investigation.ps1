@@ -1,8 +1,12 @@
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 Set-Location $root
+# Windows PowerShell 5.1 turns native stderr into a terminating error under Stop.
+$ErrorActionPreference = 'Continue'
 & docker info *> $null
-if ($LASTEXITCODE -ne 0) { throw 'Start Docker Desktop and the local workspace, then retry.' }
+$dockerExit = $LASTEXITCODE
+$ErrorActionPreference = 'Stop'
+if ($dockerExit -ne 0) { throw 'Start Docker Desktop and the local workspace, then retry.' }
 try {
     $request = [Net.WebRequest]::Create('http://127.0.0.1:8000/')
     $request.Proxy = $null
