@@ -68,22 +68,46 @@ byte-exact on every platform. Limitation: one source per lane in an investigatio
 **Done when:** an export from at least one real tool type can be mapped and
 investigated with the same evidence and report quality as Zeek/Squid.
 
-### Phase 4: First SIEM connector (Wazuh / Elastic)
+### Before Phase 4: Splunk data check
 
-- Read-only connector to Wazuh / Elastic (OpenSearch/Elasticsearch query API).
-- Lab environment with a running instance and synthetic data for acceptance.
-- Saved queries, time range and index are part of the evidence and report.
-- Splunk and Microsoft Sentinel are **not** started until Phase 5 justifies them.
+- Ask 2–3 SOC analysts whether their DNS and proxy logs are ingested into Splunk,
+  and under which sourcetypes or data models.
 
-**Done when:** an analyst can run an investigation against the lab SIEM without
-uploading log files, and the report traces every finding to its SIEM record and
-query.
+**Done when:** the answers confirm that DNS and proxy evidence is searchable in
+Splunk at their organizations, or the SIEM choice for Phase 4 is revisited.
+
+### Phase 4: First SIEM connector (Splunk)
+
+- Read-only connector through the Splunk REST API.
+- Queries are written in SPL. Each SPL query, its time range and the index or
+  data model it searched are saved in the report as part of the evidence.
+- Field mapping to the Splunk Common Information Model (CIM): the
+  **Network Resolution** data model for the `dns` lane and the **Web** data model
+  for the `proxy` lane. The CIM mapping is added next to the existing ECS mapping
+  in `ioc_analyzer/sources.py`, which stays.
+- Lab: Splunk in Docker with the free license, loaded with the existing Zeek and
+  Squid lab logs. Results are compared with the Phase 2 reference reports
+  (`web/test_golden_reports.py`). Splunk Free has no user authentication, so
+  token handling must also be checked against a trial or developer license.
+
+**Done when:** an analyst can run an investigation against the lab Splunk without
+uploading log files, and the report traces every finding to its Splunk record and
+the SPL query that returned it.
+
+### SIEM order
+
+- **Microsoft Sentinel (KQL)** is the second SIEM. Work starts only after Phase 5
+  market validation.
+- **IBM QRadar** is excluded: its SaaS offering was sold to Palo Alto Networks
+  and its product future is unclear.
+- **Elastic and Wazuh** are deferred until a customer asks for them.
 
 ### Phase 5: Market validation
 
 - Demonstrate a working Phase 3/4 build to SOC analysts.
 - Learn their log sources, SIEMs and current incident report process.
-- Use the findings to choose the next source or SIEM, if any.
+- Use the findings to choose the next source, and to confirm or change the start
+  of the Microsoft Sentinel connector.
 
 **Done when:** the next priority is chosen from analyst feedback, not
 assumptions.
@@ -99,7 +123,7 @@ assumptions.
   VirusTotal, AbuseIPDB and abuse.ch integrations are maintained, not expanded.
 - AI-assisted explanation. When revisited, it must stay grounded in saved evidence.
 - Further version comparison features.
-- Additional SIEM connectors beyond the first one.
+- SIEM connectors beyond Splunk, in the order set under "SIEM order".
 - Mobile refinement.
 - MalwareBazaar, sample retrieval or execution.
 
