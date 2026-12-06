@@ -42,6 +42,8 @@ and open sign-up are blocked by default in the web deployment.
 
 ### Phase 2: Source adapter architecture
 
+Status: done. Live acceptance passed on the target deployment on 2026-12-06.
+
 - A single `Source adapter` interface that turns any input into normalized
   events with exact provenance (source, record location, original record and,
   for SIEMs, the query that returned it).
@@ -52,7 +54,7 @@ and open sign-up are blocked by default in the web deployment.
 **Done when:** existing Zeek/Squid tests, saved reports and the acceptance
 cases pass unchanged through the new interface.
 
-Status: implemented in `ioc_analyzer/sources.py`. Two evidence lanes (`dns`,
+Implemented in `ioc_analyzer/sources.py`. Two evidence lanes (`dns`,
 `proxy`) define the fields shared code may rely on; adapters are validated against
 them. Reports from the full web path are byte-identical to the previous code for
 six bundled scenarios (`web/test_golden_reports.py`). Example fixtures are now kept
@@ -67,6 +69,15 @@ byte-exact on every platform. Limitation: one source per lane in an investigatio
 
 **Done when:** an export from at least one real tool type can be mapped and
 investigated with the same evidence and report quality as Zeek/Squid.
+
+Status: implemented in `ioc_analyzer/mapped.py`, with presets for ECS JSON Lines
+and Splunk CIM CSV (Network Resolution and Web) and a custom mapping for any other
+CSV or JSON Lines export ([guide](docs/LOG_FORMATS.md)). ECS and Splunk CIM exports
+of the bundled Zeek/Squid events give the same matches, timeline and findings
+(`tests/test_mapped.py`, `web/test_source_formats.py`). The mapping is saved in the
+report as provenance. Remaining before done: an investigation with an export from
+a real tool (not derived from the bundled fixtures) and live acceptance on the
+target deployment. User-facing wording no longer names Squid for proxy evidence.
 
 ### Before Phase 4: Splunk data check
 

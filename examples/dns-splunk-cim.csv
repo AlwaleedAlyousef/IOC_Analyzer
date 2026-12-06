@@ -1,0 +1,5 @@
+_time,src,query,record_type,reply_code
+2026-11-07T12:00:00.123456+03:00,192.0.2.10,portal.example,A,NOERROR
+2026-11-07T12:00:00.123456+03:00,192.0.2.10,portal.example.attacker.test,A,NOERROR
+2026-11-07T11:59:59.000000+03:00,192.0.2.10,portal.example,A,NXDOMAIN
+2026-11-07T12:00:00.123456+03:00,192.0.2.10,portal.example,A,NOERROR

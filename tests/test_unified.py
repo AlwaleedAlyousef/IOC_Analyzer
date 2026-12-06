@@ -44,6 +44,29 @@ class UnifiedTests(unittest.TestCase):
         before=json.dumps(self.dns)
         investigate(self.obs,self.dns,client='192.0.2.2')
         self.assertEqual(before,json.dumps(self.dns))
+    def test_cli_log_formats_and_mapping(self):
+        examples=Path(__file__).resolve().parents[1]/'examples'
+        with tempfile.TemporaryDirectory() as directory,contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
+            root=Path(directory)
+            mapping=root/'map.json'
+            mapping.write_text(json.dumps(dict(format='csv',fields=dict(timestamp='_time',client_ip='src',query='query'))))
+            runs={
+                'native':['--dns',str(examples/'dns-synthetic.jsonl')],
+                'preset':['--dns',str(examples/'dns-ecs.jsonl'),'--dns-format','ecs-jsonl'],
+                'mapped':['--dns',str(examples/'dns-splunk-cim.csv'),'--dns-format','mapped','--dns-mapping',str(mapping)],
+            }
+            reports={}
+            for name,extra in runs.items():
+                out=root/(name+'.json')
+                self.assertEqual(main([str(examples/'message.eml'),*extra,'--output',str(out)]),0)
+                reports[name]=json.loads(out.read_text(encoding='utf-8'))
+            self.assertTrue(reports['native']['matches'])
+            for name in ('preset','mapped'):
+                self.assertEqual(reports[name]['matches'],reports['native']['matches'])
+            self.assertEqual(reports['mapped']['evidence']['dns']['input_type'],'mapped')
+            with self.assertRaises(SystemExit):
+                main([str(examples/'message.eml'),'--dns',str(examples/'dns-splunk-cim.csv'),'--dns-format','mapped','--output',str(root/'missing.json')])
+            self.assertFalse((root/'missing.json').exists())
     def test_cli_partial_offline_and_protection(self):
         with tempfile.TemporaryDirectory() as directory,patch('socket.socket',side_effect=AssertionError('offline')),contextlib.redirect_stdout(io.StringIO()),contextlib.redirect_stderr(io.StringIO()):
             root=Path(directory); msg=root/'m.txt'; log=root/'dns.jsonl'; out=root/'result.json'

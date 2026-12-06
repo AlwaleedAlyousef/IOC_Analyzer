@@ -145,7 +145,7 @@ def build(report):
     dns_only=[g for g in all_groups if any(s=='dns' for s,_ in g['event_keys']) and not any(s=='proxy' for s,_ in g['event_keys'])]
     unsupported=[g for g in all_groups if g['eligible_indices'] and g['kind'] not in ('domain','url','ip')]
     if unsupported:
-        gap('not_observable_in_logs','Some indicator types cannot be matched in these logs','File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.',len(unsupported),[ref('occurrence',f"/evidence/observables/occurrences/{g['eligible_indices'][0]}",occurrence_index=g['eligible_indices'][0]) for g in unsupported])
+        gap('not_observable_in_logs','Some indicator types cannot be matched in these logs','File hashes are not observable in the supplied DNS/proxy destination fields. External file context does not establish local file activity.',len(unsupported),[ref('occurrence',f"/evidence/observables/occurrences/{g['eligible_indices'][0]}",occurrence_index=g['eligible_indices'][0]) for g in unsupported])
     if not occurrences:gap('no_observables','No supported message observables','No supported observables were extracted. Review message format and extraction coverage before interpreting missing matches.',0,[ref('source','/evidence/observables',source='observables')])
 
     definitions=[
@@ -153,9 +153,9 @@ def build(report):
         ('full_url','Full URL observations','Proxy events matched complete URL keys, including preserved path/query values. They do not prove user intent, a download or execution.'),
         ('host_only','Host-only observations','The destination host matched. The full URL path, query, scheme or port is not established by this rule.'),
         ('connect_host','CONNECT destination observations','The proxy recorded tunnel destinations. Encrypted request URLs and content are not visible.'),
-        ('proxy_denied','Explicit proxy denials','Squid recorded a proxy-denial classification for these matching events.'),
+        ('proxy_denied','Explicit proxy denials','The proxy log recorded a proxy-denial classification for these matching events.'),
         ('http_2xx','HTTP 2xx recorded','Matching HTTP transactions recorded a 2xx status. Status alone does not establish a file download or compromise.'),
-        ('http_403_without_denial','HTTP 403 without explicit proxy denial','A 403 status was logged without a proxy-denial classification. This differs from an explicit Squid denial; origin attribution needs context.'),
+        ('http_403_without_denial','HTTP 403 without explicit proxy denial','A 403 status was logged without a proxy-denial classification. This differs from an explicit proxy denial; origin attribution needs context.'),
     ]
     findings=[]
     for key,title,statement in definitions:

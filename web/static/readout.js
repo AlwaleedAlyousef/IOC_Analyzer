@@ -20,17 +20,17 @@ function explainReport(r){
  const sameHost=host?m.indicators.filter(i=>{if(!i.event_count)return false;if(i.kind==='domain')return i.value===host;if(i.kind==='url'){try{return new URL(i.value).hostname===host;}catch{}}return false;}):[];
  const dnsForHost=host?(r.timeline||[]).filter(e=>e.source==='dns'&&lookup('dns',e.event_index)?.query_key===host):[];
  const proof=[];
- if(chosen)proof.push({label:(chosen.source==='proxy'?'Squid':'DNS')+' · source line '+(chosen.event.evidence?.line??'not recorded')+' · '+(chosen.match.rule==='proxy_url_exact_v1'?'complete URL match':chosen.match.rule==='proxy_connect_host_v1'?'CONNECT destination':chosen.source==='dns'?'query match':'host match'),path:chosen.path});
+ if(chosen)proof.push({label:(chosen.source==='proxy'?'Proxy':'DNS')+' · source line '+(chosen.event.evidence?.line??'not recorded')+' · '+(chosen.match.rule==='proxy_url_exact_v1'?'complete URL match':chosen.match.rule==='proxy_connect_host_v1'?'CONNECT destination':chosen.source==='dns'?'query match':'host match'),path:chosen.path});
  if(chosen?.source==='proxy'&&dnsForHost.length){const item=dnsForHost[0],event=lookup('dns',item.event_index);proof.push({label:dnsForHost.length+' matching DNS '+(dnsForHost.length===1?'query':'queries')+' for '+host+' · first at source line '+(event.evidence?.line??'not recorded'),path:'/evidence/dns/events/'+item.event_index});}
  let headline,observation,meaning,unknown,next;
  const responseNote=chosen?.source==='proxy'&&chosen.event.http_status===403&&chosen.event.observation!=='proxy_denied'?' An HTTP 403 was logged without a proxy-denial classification; attributing the refusal needs more context.':'';
  if(recordedExact){
   headline='A URL from the message appears in a recorded proxy request.';
-  observation='Squid recorded a request matching the complete message URL'+(host?' for '+host:'')+'.'+(dnsForHost.length?' DNS records also show queries for that host.':'');
+  observation='The proxy log recorded a request matching the complete message URL'+(host?' for '+host:'')+'.'+(dnsForHost.length?' DNS records also show queries for that host.':'');
   meaning='The supplied logs support a recorded request to that URL. The full-URL rule preserves the path and query values.';
   unknown='The record does not establish a human click, a file download or execution.'+responseNote;
  }else if(deniedExact||denied){
-  headline=deniedExact?'Squid denied a recorded request matching a message URL.':'Squid recorded a denial for a matching host.';
+  headline=deniedExact?'The proxy denied a recorded request matching a message URL.':'The proxy log recorded a denial for a matching host.';
   observation='The matching source record carries an explicit proxy-denial classification'+(host?' for '+host:'')+'.';
   meaning='This supports proxy enforcement for this recorded request.'+(deniedExact?' The complete message URL matched.':' A host match does not establish the full URL path or query.');
   unknown='This record does not establish that all other attempts or access routes were blocked. It does not prove compromise.';
@@ -48,7 +48,7 @@ function explainReport(r){
   headline='A message host was queried in DNS.';
   observation='The supplied DNS records contain a matching query'+(host?' for '+host:'')+'.';
   meaning='This supports a recorded name lookup. A DNS lookup does not establish a later web request or connection.';
-  unknown=r.evidence?.proxy?'No matching proxy event is supplied for this readout; subsequent access is not established.':'No Squid log was supplied, so this upload cannot assess proxy requests.';
+  unknown=r.evidence?.proxy?'No matching proxy event is supplied for this readout; subsequent access is not established.':'No proxy log was supplied, so this upload cannot assess proxy requests.';
  }else if(!t.distinct_indicators){
   headline='No supported message indicators were available for correlation.';
   observation='The saved extraction contains no supported indicator values.';
@@ -63,7 +63,7 @@ function explainReport(r){
  const unmatched=m.indicators.filter(i=>i.local_state==='no_match_in_scope').length;
  const unobservable=m.indicators.filter(i=>i.local_state==='not_observable_in_logs').length;
  if(unmatched)unknown+=' '+unmatched+' '+(chosen?'other ':'')+'extracted '+(unmatched===1?'indicator has':'indicators have')+' no match in the supplied scope.';
- if(unobservable)unknown+=' File-hash activity cannot be assessed with these DNS/Squid destination fields.';
+ if(unobservable)unknown+=' File-hash activity cannot be assessed with these DNS/proxy destination fields.';
  if(t.rejected_rows)unknown+=' '+t.rejected_rows+' source '+(t.rejected_rows===1?'row was':'rows were')+' rejected.';
  let relationship='';
  if(sameHost.length===2&&sameHost.some(i=>i.kind==='domain')&&sameHost.some(i=>i.kind==='url'))relationship='The matched domain and URL refer to the same host. Shared source events are counted once.';
@@ -81,7 +81,7 @@ function explainIndicator(r,item){
  const proxyEvents=item.event_refs.filter(ref=>ref.source==='proxy').map(ref=>r.evidence.proxy.events[ref.event_index]);
  const denied=proxyEvents.length>0&&proxyEvents.every(event=>event.observation==='proxy_denied');
  if(item.local_state==='excluded_header')return {label:'– Header excluded',meaning:'This message-header value was excluded from matching by the saved scope. The header claim remains unverified.',limit:'Review the message context and saved header policy before drawing a local-activity conclusion.'};
- if(item.local_state==='not_observable_in_logs')return {label:'– Needs file telemetry',meaning:'This value is a file hash. DNS/Squid destination fields do not show whether that file existed or ran locally.',limit:'Use endpoint file/process records to investigate local file activity. An external hash report cannot establish local execution.'};
+ if(item.local_state==='not_observable_in_logs')return {label:'– Needs file telemetry',meaning:'This value is a file hash. DNS/proxy destination fields do not show whether that file existed or ran locally.',limit:'Use endpoint file/process records to investigate local file activity. An external hash report cannot establish local execution.'};
  if(!item.event_count)return {label:'○ No match in scope',meaning:'No saved in-scope event is linked to this value. This is an absence of matching evidence, not an absence-of-activity finding.',limit:'Confirm log coverage, client/time filters and extraction context before treating a missing match as meaningful.'};
  if(denied)return {label:'◐ Proxy denial recorded',meaning:'The linked proxy records classify these matching requests as denied.'+(item.rule_event_counts.proxy_url_exact_v1?' A complete message URL also matched.':''),limit:'This does not establish that all attempts or other routes were blocked. Review the original records and other relevant sources.'};
  if(item.rule_event_counts.proxy_url_exact_v1)return {label:'✓ Full URL recorded',meaning:'A proxy record matched the complete extracted URL, preserving path and query values.'+(item.dns_events?' DNS records also show queries for its host.':''),limit:'A recorded request does not establish a human click, a file download or execution.'};
