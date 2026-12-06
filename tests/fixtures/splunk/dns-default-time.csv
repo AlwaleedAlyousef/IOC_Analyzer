@@ -1,0 +1,5 @@
+"_time",src,query,"record_type","reply_code"
+"2026-11-07 08:59:59.000 GMT","192.0.2.10","portal.example",A,NXDOMAIN
+"2026-11-07 09:00:00.123 GMT","192.0.2.10","portal.example.attacker.test",A,NOERROR
+"2026-11-07 09:00:00.123 GMT","192.0.2.10","portal.example",A,NOERROR
+"2026-11-07 09:00:00.123 GMT","192.0.2.10","portal.example",A,NOERROR

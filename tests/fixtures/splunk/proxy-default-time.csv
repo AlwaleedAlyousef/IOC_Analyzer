@@ -1,0 +1,6 @@
+"_time",src,"http_method",url,dest,status,action,bytes
+"2026-11-07 09:00:04.123 GMT","192.0.2.10",GET,"https://portal.example.attacker.test/Login?Token=AbC","portal.example.attacker.test",200,allowed,1500
+"2026-11-07 09:00:03.123 GMT","192.0.2.10",GET,"https://portal.example/Other","portal.example",403,blocked,900
+"2026-11-07 09:00:02.123 GMT","192.0.2.10",CONNECT,"portal.example:443","portal.example",200,allowed,4096
+"2026-11-07 09:00:01.123 GMT","192.0.2.10",GET,"https://portal.example/Login?Token=AbC","portal.example",200,allowed,1500
+"2026-11-07 09:00:05.123 GMT","192.0.2.10",GET,"https://portal.example/Forbidden","portal.example",403,allowed,900

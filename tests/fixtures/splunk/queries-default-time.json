@@ -1,0 +1,18 @@
+{
+  "dns": {
+    "spl": "search index=ioc_lab sourcetype=\"zeek:dns:json\" source=\"ioc-lab/98333ec25e8f/bundled/dns-synthetic.jsonl\" | table _time src query record_type reply_code",
+    "earliest_time": "0",
+    "latest_time": "+10y",
+    "index": "ioc_lab",
+    "endpoint": "/services/search/v2/jobs/export",
+    "output_mode": "csv"
+  },
+  "proxy": {
+    "spl": "search index=ioc_lab sourcetype=\"squid:access\" source=\"ioc-lab/98333ec25e8f/bundled/squid-synthetic.log\" | table _time src http_method url dest status action bytes",
+    "earliest_time": "0",
+    "latest_time": "+10y",
+    "index": "ioc_lab",
+    "endpoint": "/services/search/v2/jobs/export",
+    "output_mode": "csv"
+  }
+}
