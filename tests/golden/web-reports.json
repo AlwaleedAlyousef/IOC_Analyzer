@@ -1,0 +1,4770 @@
+{
+ "eml-both": {
+  "evidence": {
+   "dns": {
+    "counts": {
+     "accepted_rows": 4,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 4
+    },
+    "events": [
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 429,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 872,
+       "byte_start": 429,
+       "line": 2,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic2\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example.attacker.test\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example.attacker.test",
+      "query_key": "portal.example.attacker.test",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic2",
+      "warnings": []
+     },
+     {
+      "answers": [],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "line": 3,
+       "raw_line": "{\"ts\": 1794041999, \"uid\": \"Csynthetic3\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 3, \"rcode_name\": \"NXDOMAIN\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 3,
+      "rcode_name": "NXDOMAIN",
+      "rejected": false,
+      "timestamp_epoch": "1794041999",
+      "timestamp_utc": "2026-11-07T08:59:59+00:00",
+      "uid": "Csynthetic3",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "line": 4,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     }
+    ],
+    "input_type": "zeek-dns-jsonl",
+    "issues": [],
+    "note": "DNS observations do not prove a website visit or compromise. Client IP is not a stable device identity.",
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "dns.log",
+     "sha256": "c278f560e635743692a1229de4195b3db909c8d738c889ab59d44737afe4e080",
+     "size_bytes": 1710
+    }
+   },
+   "observables": {
+    "artifact_sha256": "d418dfceaa1991ffe9f9aeb017a6e1f7f3897f18e9055b2ba788298c2eeed448",
+    "headers": [
+     {
+      "name": "From",
+      "trust": "unverified_message_content",
+      "value": "Service <sender@example.test>"
+     },
+     {
+      "name": "To",
+      "trust": "unverified_message_content",
+      "value": "analyst@example.test"
+     },
+     {
+      "name": "Subject",
+      "trust": "unverified_message_content",
+      "value": "Synthetic investigation sample"
+     },
+     {
+      "name": "Authentication-Results",
+      "trust": "unverified_message_content",
+      "value": "unverified.example; spf=pass"
+     }
+    ],
+    "input_type": "eml",
+    "issues": [],
+    "note": "Observables are not maliciousness verdicts. Header authentication claims are unverified.",
+    "occurrences": [
+     {
+      "context": "header:from",
+      "end": 28,
+      "host": "example.test",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "example.test",
+      "normalized": "example.test",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "example.test",
+      "section_id": "header-0",
+      "source": "message.eml",
+      "start": 16,
+      "transformations": []
+     },
+     {
+      "context": "header:to",
+      "end": 20,
+      "host": "example.test",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "example.test",
+      "normalized": "example.test",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "example.test",
+      "section_id": "header-1",
+      "source": "message.eml",
+      "start": 8,
+      "transformations": []
+     },
+     {
+      "context": "header:authentication-results",
+      "end": 18,
+      "host": "unverified.example",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "unverified.example",
+      "normalized": "unverified.example",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "unverified.example",
+      "section_id": "header-3",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     },
+     {
+      "context": "body:plain",
+      "end": 52,
+      "host": "portal.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://portal.example/Login?Token=AbC",
+      "normalized": "https://portal.example/Login?Token=AbC",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "hxxps://portal[.]example/Login?Token=AbC",
+      "section_id": "part-1-plain",
+      "source": "message.eml",
+      "start": 12,
+      "transformations": [
+       "refang"
+      ]
+     },
+     {
+      "context": "body:html:href",
+      "end": 38,
+      "host": "portal.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://portal.example/Login?Token=AbC",
+      "normalized": "https://portal.example/Login?Token=AbC",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "https://portal.example/Login?Token=AbC",
+      "section_id": "part-2-href-3",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     },
+     {
+      "context": "body:html:text",
+      "end": 24,
+      "host": "display.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://display.example/",
+      "normalized": "https://display.example/",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "https://display.example/",
+      "section_id": "part-2-text-4",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     }
+    ],
+    "schema_version": "0.2",
+    "sections": [
+     {
+      "context": "header:from",
+      "id": "header-0",
+      "text": "Service <sender@example.test>"
+     },
+     {
+      "context": "header:to",
+      "id": "header-1",
+      "text": "analyst@example.test"
+     },
+     {
+      "context": "header:subject",
+      "id": "header-2",
+      "text": "Synthetic investigation sample"
+     },
+     {
+      "context": "header:authentication-results",
+      "id": "header-3",
+      "text": "unverified.example; spf=pass"
+     },
+     {
+      "context": "body:plain",
+      "id": "part-1-plain",
+      "text": "Investigate hxxps://portal[.]example/Login?Token=AbC\n"
+     },
+     {
+      "context": "body:html:text",
+      "id": "part-2-text-2",
+      "text": "Synthetic exercise."
+     },
+     {
+      "context": "body:html:href",
+      "id": "part-2-href-3",
+      "text": "https://portal.example/Login?Token=AbC"
+     },
+     {
+      "context": "body:html:text",
+      "id": "part-2-text-4",
+      "text": "https://display.example/"
+     }
+    ],
+    "source": "message.eml",
+    "source_file": {
+     "name": "message.eml",
+     "sha256": "d418dfceaa1991ffe9f9aeb017a6e1f7f3897f18e9055b2ba788298c2eeed448",
+     "size_bytes": 722
+    }
+   },
+   "proxy": {
+    "counts": {
+     "accepted_rows": 5,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 5
+    },
+    "events": [
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 80,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 127,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Login?Token=AbC",
+      "timestamp_epoch": "1794042001.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:01.123000+00:00",
+      "url_key": "https://portal.example/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 4096,
+      "client_ip": "192.0.2.10",
+      "content_type": "-",
+      "elapsed_ms": 2000,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 234,
+       "byte_start": 127,
+       "line": 2,
+       "raw_line": "1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "CONNECT",
+      "observation": "tunnel_reported",
+      "port": 443,
+      "squid_result": "TCP_TUNNEL",
+      "target": "portal.example:443",
+      "timestamp_epoch": "1794042002.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:02.123000+00:00",
+      "url_key": null,
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 0,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 338,
+       "byte_start": 234,
+       "line": 3,
+       "raw_line": "1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html\n"
+      },
+      "hierarchy": "HIER_NONE/-",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "proxy_denied",
+      "port": null,
+      "squid_result": "TCP_DENIED",
+      "target": "https://portal.example/Other",
+      "timestamp_epoch": "1794042003.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:03.123000+00:00",
+      "url_key": "https://portal.example/Other",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 40,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 479,
+       "byte_start": 338,
+       "line": 4,
+       "raw_line": "1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.11",
+      "host_key": "portal.example.attacker.test",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example.attacker.test/Login?Token=AbC",
+      "timestamp_epoch": "1794042004.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:04.123000+00:00",
+      "url_key": "https://portal.example.attacker.test/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 60,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 599,
+       "byte_start": 479,
+       "line": 5,
+       "raw_line": "1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Forbidden",
+      "timestamp_epoch": "1794042005.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:05.123000+00:00",
+      "url_key": "https://portal.example/Forbidden",
+      "username": "-",
+      "warnings": []
+     }
+    ],
+    "input_type": "squid-native",
+    "issues": [],
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "access.log",
+     "sha256": "e916862f86e7a4b2bee2458ecd9180459985d82dd56ff7a44951dea45e29ca3b",
+     "size_bytes": 599
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "dns": [
+    {
+     "occurrence_index": 0,
+     "reason": "Header observable excluded by default"
+    },
+    {
+     "occurrence_index": 1,
+     "reason": "Header observable excluded by default"
+    },
+    {
+     "occurrence_index": 2,
+     "reason": "Header observable excluded by default"
+    }
+   ],
+   "proxy": [
+    {
+     "occurrence_index": 0,
+     "reason": "Header observable excluded by default"
+    },
+    {
+     "occurrence_index": 1,
+     "reason": "Header observable excluded by default"
+    },
+    {
+     "occurrence_index": 2,
+     "reason": "Header observable excluded by default"
+    }
+   ]
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "rejected_rows": 0,
+     "source": "dns",
+     "supplied": true
+    },
+    {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "rejected_rows": 0,
+     "source": "proxy",
+     "supplied": true
+    }
+   ],
+   "findings": [
+    {
+     "code": "dns",
+     "event_count": 3,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "DNS query matches were recorded in the supplied scope. A lookup does not establish a later connection.",
+     "title": "DNS query observations"
+    },
+    {
+     "code": "full_url",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Proxy events matched complete URL keys, including preserved path/query values. They do not prove user intent, a download or execution.",
+     "title": "Full URL observations"
+    },
+    {
+     "code": "host_only",
+     "event_count": 2,
+     "event_refs": [
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "The destination host matched. The full URL path, query, scheme or port is not established by this rule.",
+     "title": "Host-only observations"
+    },
+    {
+     "code": "connect_host",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 234,
+       "byte_start": 127,
+       "event_index": 1,
+       "line": 2,
+       "path": "/evidence/proxy/events/1",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "The proxy recorded tunnel destinations. Encrypted request URLs and content are not visible.",
+     "title": "CONNECT destination observations"
+    },
+    {
+     "code": "proxy_denied",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Squid recorded a proxy-denial classification for these matching events.",
+     "title": "Explicit proxy denials"
+    },
+    {
+     "code": "http_2xx",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Matching HTTP transactions recorded a 2xx status. Status alone does not establish a file download or compromise.",
+     "title": "HTTP 2xx recorded"
+    },
+    {
+     "code": "http_403_without_denial",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit Squid denial; origin attribution needs context.",
+     "title": "HTTP 403 without explicit proxy denial"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "header_policy",
+     "count": 3,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "Header observables were excluded from local matching by the saved scope. They remain available as evidence.",
+     "title": "Unverified message headers"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 3,
+     "eligible_occurrence_count": 2,
+     "event_count": 7,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 234,
+       "byte_start": 127,
+       "event_index": 1,
+       "line": 2,
+       "path": "/evidence/proxy/events/1",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "excluded_header_count": 0,
+     "id": "76c3aa01a7c98016a4d4cafe95b6c40f859432cc73d0bae026d27c93bce3139c",
+     "kind": "url",
+     "local_state": "matched",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 4,
+     "references_truncated": false,
+     "rule_event_counts": {
+      "dns_query_exact_v1": 3,
+      "proxy_connect_host_v1": 1,
+      "proxy_host_exact_v1": 2,
+      "proxy_url_exact_v1": 1
+     },
+     "value": "https://portal.example/Login?Token=AbC"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 0,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 2,
+     "id": "e5111563fc1b84f10104f1a5059ec4ca84b353a39cefeb55cf5d2f1a005d8b4a",
+     "kind": "domain",
+     "local_state": "excluded_header",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "example.test"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 0,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 1,
+     "id": "9deef51dde3d2521c11dc98418d63d777f79595fbd84fbef2bc6582726c6af95",
+     "kind": "domain",
+     "local_state": "excluded_header",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "unverified.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "3bf6bb192a73711102c67ef133840a70f40af4208c1772f496b3838d1b67d10b",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 5,
+       "path": "/evidence/observables/occurrences/5",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://display.example/"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 4,
+    "dns_events": 3,
+    "dns_only_indicators": 0,
+    "matched_events": 7,
+    "matched_indicators": 1,
+    "message_notes": 0,
+    "proxy_events": 4,
+    "rejected_rows": 0
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [
+   {
+    "domain": "portal.example",
+    "event_index": 0,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 2,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 3,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "event_index": 0,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_url_exact_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 1,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_connect_host_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 2,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_host_exact_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 4,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_host_exact_v1",
+    "source": "proxy"
+   }
+  ],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": null,
+   "end": null,
+   "include_headers": false,
+   "start": null
+  },
+  "summary": {
+   "match_groups": 7,
+   "matched_events": 7,
+   "rejected_rows": 0,
+   "sources": {
+    "dns": {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "matched_events": 3,
+     "rejected_rows": 0
+    },
+    "proxy": {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "matched_events": 4,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": [
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 2,
+    "match_indices": [
+     1
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794041999",
+    "timestamp_utc": "2026-11-07T08:59:59+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 0,
+    "match_indices": [
+     0
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 3,
+    "match_indices": [
+     2
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 0,
+    "match_indices": [
+     3
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042001.123",
+    "timestamp_utc": "2026-11-07T09:00:01.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 1,
+    "match_indices": [
+     4
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042002.123",
+    "timestamp_utc": "2026-11-07T09:00:02.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 2,
+    "match_indices": [
+     5
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042003.123",
+    "timestamp_utc": "2026-11-07T09:00:03.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 4,
+    "match_indices": [
+     6
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042005.123",
+    "timestamp_utc": "2026-11-07T09:00:05.123000+00:00"
+   }
+  ]
+ },
+ "malformed-dns": {
+  "evidence": {
+   "dns": {
+    "counts": {
+     "accepted_rows": 1,
+     "blank_lines": 0,
+     "rejected_rows": 2,
+     "total_lines": 3
+    },
+    "events": [
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 429,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     }
+    ],
+    "input_type": "zeek-dns-jsonl",
+    "issues": [
+     {
+      "byte_end": 443,
+      "byte_start": 429,
+      "line": 2,
+      "raw_line": "{broken json}\n",
+      "reason": "Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"
+     },
+     {
+      "byte_end": 864,
+      "byte_start": 443,
+      "line": 3,
+      "raw_line": "{\"ts\": \"invalid\", \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n",
+      "reason": "ts must be a finite numeric Unix timestamp"
+     }
+    ],
+    "note": "DNS observations do not prove a website visit or compromise. Client IP is not a stable device identity.",
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "dns.log",
+     "sha256": "cf6f8c21c6264617e5c6e0c3b3f0b85a1bd8741933cfe4e0f175e74be4880195",
+     "size_bytes": 864
+    }
+   },
+   "observables": {
+    "issues": [
+     {
+      "raw": "999.0.0.1",
+      "reason": "Invalid IPv4 address",
+      "start": 134
+     }
+    ],
+    "note": "Extracted observables are not verdicts of maliciousness.",
+    "occurrences": [
+     {
+      "end": 52,
+      "host": "login.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://login.example:8443/SignIn?Token=AbC",
+      "normalized": "https://login.example:8443/SignIn?Token=AbC",
+      "policy": "normalization-v1",
+      "raw": "hxxps://LOGIN[.]example:8443/SignIn?Token=AbC",
+      "source": "message.txt",
+      "start": 7,
+      "transformations": [
+       "refang",
+       "canonicalize"
+      ]
+     },
+     {
+      "end": 79,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 2,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 66,
+      "transformations": []
+     },
+     {
+      "end": 94,
+      "host": null,
+      "kind": "ip",
+      "line": 2,
+      "match_key": "192.0.2.10",
+      "normalized": "192.0.2.10",
+      "policy": "normalization-v1",
+      "raw": "192.0.2.10",
+      "source": "message.txt",
+      "start": 84,
+      "transformations": []
+     },
+     {
+      "end": 117,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 3,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 104,
+      "transformations": []
+     },
+     {
+      "end": 215,
+      "host": null,
+      "kind": "sha256",
+      "line": 5,
+      "match_key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalized": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy": "normalization-v1",
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "source": "message.txt",
+      "start": 151,
+      "transformations": [
+       "canonicalize"
+      ]
+     }
+    ],
+    "policy": "normalization-v1",
+    "schema_version": "0.1",
+    "source_file": {
+     "name": "message.txt",
+     "sha256": "8df63357f16212770e8dd782cc6d60126fbc815322a1f4ee07433ecd54e22e8c",
+     "size_bytes": 216
+    }
+   },
+   "proxy": {
+    "counts": {
+     "accepted_rows": 5,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 5
+    },
+    "events": [
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 80,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 127,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Login?Token=AbC",
+      "timestamp_epoch": "1794042001.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:01.123000+00:00",
+      "url_key": "https://portal.example/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 4096,
+      "client_ip": "192.0.2.10",
+      "content_type": "-",
+      "elapsed_ms": 2000,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 234,
+       "byte_start": 127,
+       "line": 2,
+       "raw_line": "1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "CONNECT",
+      "observation": "tunnel_reported",
+      "port": 443,
+      "squid_result": "TCP_TUNNEL",
+      "target": "portal.example:443",
+      "timestamp_epoch": "1794042002.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:02.123000+00:00",
+      "url_key": null,
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 0,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 338,
+       "byte_start": 234,
+       "line": 3,
+       "raw_line": "1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html\n"
+      },
+      "hierarchy": "HIER_NONE/-",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "proxy_denied",
+      "port": null,
+      "squid_result": "TCP_DENIED",
+      "target": "https://portal.example/Other",
+      "timestamp_epoch": "1794042003.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:03.123000+00:00",
+      "url_key": "https://portal.example/Other",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 40,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 479,
+       "byte_start": 338,
+       "line": 4,
+       "raw_line": "1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.11",
+      "host_key": "portal.example.attacker.test",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example.attacker.test/Login?Token=AbC",
+      "timestamp_epoch": "1794042004.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:04.123000+00:00",
+      "url_key": "https://portal.example.attacker.test/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 60,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 599,
+       "byte_start": 479,
+       "line": 5,
+       "raw_line": "1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Forbidden",
+      "timestamp_epoch": "1794042005.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:05.123000+00:00",
+      "url_key": "https://portal.example/Forbidden",
+      "username": "-",
+      "warnings": []
+     }
+    ],
+    "input_type": "squid-native",
+    "issues": [],
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "access.log",
+     "sha256": "e916862f86e7a4b2bee2458ecd9180459985d82dd56ff7a44951dea45e29ca3b",
+     "size_bytes": 599
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "dns": [
+    {
+     "occurrence_index": 2,
+     "reason": "Only domain and URL-host query matching is supported"
+    },
+    {
+     "occurrence_index": 4,
+     "reason": "Only domain and URL-host query matching is supported"
+    }
+   ],
+   "proxy": [
+    {
+     "occurrence_index": 4,
+     "reason": "No supported destination key"
+    }
+   ]
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": 1,
+     "filtered_events": 0,
+     "in_scope_events": 1,
+     "rejected_rows": 2,
+     "source": "dns",
+     "supplied": true
+    },
+    {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "rejected_rows": 0,
+     "source": "proxy",
+     "supplied": true
+    }
+   ],
+   "findings": [
+    {
+     "code": "no_matches",
+     "event_count": 0,
+     "event_refs": [],
+     "references_truncated": false,
+     "statement": "No local events matched the extracted indicators under the supplied scope. This does not establish safety or absence of activity.",
+     "title": "No matching local events"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "rejected_dns",
+     "count": 2,
+     "references_truncated": false,
+     "refs": [
+      {
+       "issue_index": 0,
+       "path": "/evidence/dns/issues/0",
+       "source": "dns",
+       "type": "issue"
+      },
+      {
+       "issue_index": 1,
+       "path": "/evidence/dns/issues/1",
+       "source": "dns",
+       "type": "issue"
+      }
+     ],
+     "statement": "These rows were not analyzed as valid events. Review the original source diagnostics.",
+     "title": "Rejected DNS rows"
+    },
+    {
+     "code": "message_notes",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "issue_index": 0,
+       "path": "/evidence/observables/issues/0",
+       "source": "observables",
+       "type": "issue"
+      }
+     ],
+     "statement": "Extraction or decoding notes may limit the message content available for correlation.",
+     "title": "Message extraction notes"
+    },
+    {
+     "code": "not_observable_in_logs",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "title": "Some indicator types cannot be matched in these logs"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "7986bc2eb4d5d3dce83fc6f67ac36678244b6710a2d79a8e709fe33fbac9e8d5",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://login.example:8443/SignIn?Token=AbC"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 2,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "9e92917fec58c2650f15bf53a8c340a6111fe0ca95192ada935223838b668870",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "login.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "15782fd1aa88a1167bd592e1a8233b95b63ccc40f84c361436c8efa8fff49fed",
+     "kind": "ip",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "192.0.2.10"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "1405311d2e7a7726d4f885db44deac2a80197eaac9d96688753cf8eaa6f86708",
+     "kind": "sha256",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 4,
+    "dns_events": 0,
+    "dns_only_indicators": 0,
+    "matched_events": 0,
+    "matched_indicators": 0,
+    "message_notes": 1,
+    "proxy_events": 0,
+    "rejected_rows": 2
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": null,
+   "end": null,
+   "include_headers": false,
+   "start": null
+  },
+  "summary": {
+   "match_groups": 0,
+   "matched_events": 0,
+   "rejected_rows": 2,
+   "sources": {
+    "dns": {
+     "accepted_rows": 1,
+     "filtered_events": 0,
+     "in_scope_events": 1,
+     "matched_events": 0,
+     "rejected_rows": 2
+    },
+    "proxy": {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "matched_events": 0,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": []
+ },
+ "multi-dns-only": {
+  "evidence": {
+   "dns": {
+    "counts": {
+     "accepted_rows": 4,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 4
+    },
+    "events": [
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 429,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 872,
+       "byte_start": 429,
+       "line": 2,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic2\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example.attacker.test\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example.attacker.test",
+      "query_key": "portal.example.attacker.test",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic2",
+      "warnings": []
+     },
+     {
+      "answers": [],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "line": 3,
+       "raw_line": "{\"ts\": 1794041999, \"uid\": \"Csynthetic3\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 3, \"rcode_name\": \"NXDOMAIN\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 3,
+      "rcode_name": "NXDOMAIN",
+      "rejected": false,
+      "timestamp_epoch": "1794041999",
+      "timestamp_utc": "2026-11-07T08:59:59+00:00",
+      "uid": "Csynthetic3",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "line": 4,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     }
+    ],
+    "input_type": "zeek-dns-jsonl",
+    "issues": [],
+    "note": "DNS observations do not prove a website visit or compromise. Client IP is not a stable device identity.",
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "dns.log",
+     "sha256": "c278f560e635743692a1229de4195b3db909c8d738c889ab59d44737afe4e080",
+     "size_bytes": 1710
+    }
+   },
+   "observables": {
+    "issues": [],
+    "note": "Extracted observables are not verdicts of maliciousness.",
+    "occurrences": [
+     {
+      "end": 168,
+      "host": null,
+      "kind": "md5",
+      "line": 3,
+      "match_key": "d41d8cd98f00b204e9800998ecf8427e",
+      "normalized": "d41d8cd98f00b204e9800998ecf8427e",
+      "policy": "normalization-v1",
+      "raw": "d41d8cd98f00b204e9800998ecf8427e",
+      "source": "multi-indicator-message.txt",
+      "start": 136,
+      "transformations": []
+     },
+     {
+      "end": 215,
+      "host": null,
+      "kind": "sha1",
+      "line": 4,
+      "match_key": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "normalized": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "policy": "normalization-v1",
+      "raw": "da39a3ee5e6b4b0d3255bfef95601890afd80709",
+      "source": "multi-indicator-message.txt",
+      "start": 175,
+      "transformations": []
+     },
+     {
+      "end": 288,
+      "host": null,
+      "kind": "sha256",
+      "line": 5,
+      "match_key": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalized": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "policy": "normalization-v1",
+      "raw": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source": "multi-indicator-message.txt",
+      "start": 224,
+      "transformations": []
+     },
+     {
+      "end": 308,
+      "host": "example.com",
+      "kind": "domain",
+      "line": 6,
+      "match_key": "example.com",
+      "normalized": "example.com",
+      "policy": "normalization-v1",
+      "raw": "example.com",
+      "source": "multi-indicator-message.txt",
+      "start": 297,
+      "transformations": []
+     },
+     {
+      "end": 320,
+      "host": null,
+      "kind": "ip",
+      "line": 7,
+      "match_key": "8.8.8.8",
+      "normalized": "8.8.8.8",
+      "policy": "normalization-v1",
+      "raw": "8.8.8.8",
+      "source": "multi-indicator-message.txt",
+      "start": 313,
+      "transformations": []
+     },
+     {
+      "end": 346,
+      "host": "example.com",
+      "kind": "url",
+      "line": 8,
+      "match_key": "https://example.com/",
+      "normalized": "https://example.com/",
+      "policy": "normalization-v1",
+      "raw": "https://example.com/",
+      "source": "multi-indicator-message.txt",
+      "start": 326,
+      "transformations": []
+     },
+     {
+      "end": 388,
+      "host": "portal.example",
+      "kind": "domain",
+      "line": 9,
+      "match_key": "portal.example",
+      "normalized": "portal.example",
+      "policy": "normalization-v1",
+      "raw": "portal.example",
+      "source": "multi-indicator-message.txt",
+      "start": 374,
+      "transformations": []
+     }
+    ],
+    "policy": "normalization-v1",
+    "schema_version": "0.1",
+    "source_file": {
+     "name": "multi-indicator-message.txt",
+     "sha256": "f162d2618729c8a4809a3fc13c9cc24c6610204a4a54d60343c69ce686dd543f",
+     "size_bytes": 389
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "dns": [
+    {
+     "occurrence_index": 0,
+     "reason": "Only domain and URL-host query matching is supported"
+    },
+    {
+     "occurrence_index": 1,
+     "reason": "Only domain and URL-host query matching is supported"
+    },
+    {
+     "occurrence_index": 2,
+     "reason": "Only domain and URL-host query matching is supported"
+    },
+    {
+     "occurrence_index": 4,
+     "reason": "Only domain and URL-host query matching is supported"
+    }
+   ]
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "rejected_rows": 0,
+     "source": "dns",
+     "supplied": true
+    },
+    {
+     "accepted_rows": null,
+     "filtered_events": null,
+     "in_scope_events": null,
+     "rejected_rows": null,
+     "source": "proxy",
+     "supplied": false
+    }
+   ],
+   "findings": [
+    {
+     "code": "dns",
+     "event_count": 3,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "DNS query matches were recorded in the supplied scope. A lookup does not establish a later connection.",
+     "title": "DNS query observations"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "missing_proxy",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "path": "/evidence/proxy",
+       "source": "proxy",
+       "type": "source"
+      }
+     ],
+     "statement": "No PROXY log was supplied. Activity in this source cannot be assessed.",
+     "title": "Missing PROXY source"
+    },
+    {
+     "code": "not_observable_in_logs",
+     "count": 3,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "title": "Some indicator types cannot be matched in these logs"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 3,
+     "eligible_occurrence_count": 1,
+     "event_count": 3,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      }
+     ],
+     "excluded_header_count": 0,
+     "id": "4b95fbde3438698daa0da6bf77cb1f28dfee930c1694c4aa185a42d38f903225",
+     "kind": "domain",
+     "local_state": "matched",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 6,
+       "path": "/evidence/observables/occurrences/6",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {
+      "dns_query_exact_v1": 3
+     },
+     "value": "portal.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "09fa7a4f4698db0da8b9dc634dc54667f7e3510cbbfc6e8240bfe24385ec9f4d",
+     "kind": "md5",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "d41d8cd98f00b204e9800998ecf8427e"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "0a5f943a8485aad60794acbbf353c656b5cd7f3117eee89bedf1fc13c30e1553",
+     "kind": "sha1",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "da39a3ee5e6b4b0d3255bfef95601890afd80709"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "0b3585cde81b4ce0ab38713b5ecd5e827ce836e860435f3128c81f8fee907fbe",
+     "kind": "sha256",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "05d504ff83cf98ff7d8bb10b50ef552f84855ac3dcb47fb6f0aed65f7a51becf",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "example.com"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "229f86a750c4eab1c7af2dff33d54549fc5e5ea74c6922b57bcbfcc1654627af",
+     "kind": "ip",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "8.8.8.8"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "a23213643ea380c4188ddc94e4a815e750101bf20a87800831a2224962aa7c04",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 5,
+       "path": "/evidence/observables/occurrences/5",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://example.com/"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 7,
+    "dns_events": 3,
+    "dns_only_indicators": 1,
+    "matched_events": 3,
+    "matched_indicators": 1,
+    "message_notes": 0,
+    "proxy_events": 0,
+    "rejected_rows": 0
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [
+   {
+    "domain": "portal.example",
+    "event_index": 0,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     6
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 2,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     6
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 3,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     6
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   }
+  ],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": null,
+   "end": null,
+   "include_headers": false,
+   "start": null
+  },
+  "summary": {
+   "match_groups": 3,
+   "matched_events": 3,
+   "rejected_rows": 0,
+   "sources": {
+    "dns": {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "matched_events": 3,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": [
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 2,
+    "match_indices": [
+     1
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794041999",
+    "timestamp_utc": "2026-11-07T08:59:59+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 0,
+    "match_indices": [
+     0
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 3,
+    "match_indices": [
+     2
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   }
+  ]
+ },
+ "scoped": {
+  "evidence": {
+   "dns": {
+    "counts": {
+     "accepted_rows": 4,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 4
+    },
+    "events": [
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 429,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 872,
+       "byte_start": 429,
+       "line": 2,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic2\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example.attacker.test\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example.attacker.test",
+      "query_key": "portal.example.attacker.test",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic2",
+      "warnings": []
+     },
+     {
+      "answers": [],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "line": 3,
+       "raw_line": "{\"ts\": 1794041999, \"uid\": \"Csynthetic3\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 3, \"rcode_name\": \"NXDOMAIN\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 3,
+      "rcode_name": "NXDOMAIN",
+      "rejected": false,
+      "timestamp_epoch": "1794041999",
+      "timestamp_utc": "2026-11-07T08:59:59+00:00",
+      "uid": "Csynthetic3",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "line": 4,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     }
+    ],
+    "input_type": "zeek-dns-jsonl",
+    "issues": [],
+    "note": "DNS observations do not prove a website visit or compromise. Client IP is not a stable device identity.",
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "dns.log",
+     "sha256": "c278f560e635743692a1229de4195b3db909c8d738c889ab59d44737afe4e080",
+     "size_bytes": 1710
+    }
+   },
+   "observables": {
+    "artifact_sha256": "d418dfceaa1991ffe9f9aeb017a6e1f7f3897f18e9055b2ba788298c2eeed448",
+    "headers": [
+     {
+      "name": "From",
+      "trust": "unverified_message_content",
+      "value": "Service <sender@example.test>"
+     },
+     {
+      "name": "To",
+      "trust": "unverified_message_content",
+      "value": "analyst@example.test"
+     },
+     {
+      "name": "Subject",
+      "trust": "unverified_message_content",
+      "value": "Synthetic investigation sample"
+     },
+     {
+      "name": "Authentication-Results",
+      "trust": "unverified_message_content",
+      "value": "unverified.example; spf=pass"
+     }
+    ],
+    "input_type": "eml",
+    "issues": [],
+    "note": "Observables are not maliciousness verdicts. Header authentication claims are unverified.",
+    "occurrences": [
+     {
+      "context": "header:from",
+      "end": 28,
+      "host": "example.test",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "example.test",
+      "normalized": "example.test",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "example.test",
+      "section_id": "header-0",
+      "source": "message.eml",
+      "start": 16,
+      "transformations": []
+     },
+     {
+      "context": "header:to",
+      "end": 20,
+      "host": "example.test",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "example.test",
+      "normalized": "example.test",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "example.test",
+      "section_id": "header-1",
+      "source": "message.eml",
+      "start": 8,
+      "transformations": []
+     },
+     {
+      "context": "header:authentication-results",
+      "end": 18,
+      "host": "unverified.example",
+      "kind": "domain",
+      "line": 1,
+      "match_key": "unverified.example",
+      "normalized": "unverified.example",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "unverified.example",
+      "section_id": "header-3",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     },
+     {
+      "context": "body:plain",
+      "end": 52,
+      "host": "portal.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://portal.example/Login?Token=AbC",
+      "normalized": "https://portal.example/Login?Token=AbC",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "hxxps://portal[.]example/Login?Token=AbC",
+      "section_id": "part-1-plain",
+      "source": "message.eml",
+      "start": 12,
+      "transformations": [
+       "refang"
+      ]
+     },
+     {
+      "context": "body:html:href",
+      "end": 38,
+      "host": "portal.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://portal.example/Login?Token=AbC",
+      "normalized": "https://portal.example/Login?Token=AbC",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "https://portal.example/Login?Token=AbC",
+      "section_id": "part-2-href-3",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     },
+     {
+      "context": "body:html:text",
+      "end": 24,
+      "host": "display.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://display.example/",
+      "normalized": "https://display.example/",
+      "offset_basis": "decoded_section_characters",
+      "policy": "normalization-v1",
+      "raw": "https://display.example/",
+      "section_id": "part-2-text-4",
+      "source": "message.eml",
+      "start": 0,
+      "transformations": []
+     }
+    ],
+    "schema_version": "0.2",
+    "sections": [
+     {
+      "context": "header:from",
+      "id": "header-0",
+      "text": "Service <sender@example.test>"
+     },
+     {
+      "context": "header:to",
+      "id": "header-1",
+      "text": "analyst@example.test"
+     },
+     {
+      "context": "header:subject",
+      "id": "header-2",
+      "text": "Synthetic investigation sample"
+     },
+     {
+      "context": "header:authentication-results",
+      "id": "header-3",
+      "text": "unverified.example; spf=pass"
+     },
+     {
+      "context": "body:plain",
+      "id": "part-1-plain",
+      "text": "Investigate hxxps://portal[.]example/Login?Token=AbC\n"
+     },
+     {
+      "context": "body:html:text",
+      "id": "part-2-text-2",
+      "text": "Synthetic exercise."
+     },
+     {
+      "context": "body:html:href",
+      "id": "part-2-href-3",
+      "text": "https://portal.example/Login?Token=AbC"
+     },
+     {
+      "context": "body:html:text",
+      "id": "part-2-text-4",
+      "text": "https://display.example/"
+     }
+    ],
+    "source": "message.eml",
+    "source_file": {
+     "name": "message.eml",
+     "sha256": "d418dfceaa1991ffe9f9aeb017a6e1f7f3897f18e9055b2ba788298c2eeed448",
+     "size_bytes": 722
+    }
+   },
+   "proxy": {
+    "counts": {
+     "accepted_rows": 5,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 5
+    },
+    "events": [
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 80,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 127,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Login?Token=AbC",
+      "timestamp_epoch": "1794042001.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:01.123000+00:00",
+      "url_key": "https://portal.example/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 4096,
+      "client_ip": "192.0.2.10",
+      "content_type": "-",
+      "elapsed_ms": 2000,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 234,
+       "byte_start": 127,
+       "line": 2,
+       "raw_line": "1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "CONNECT",
+      "observation": "tunnel_reported",
+      "port": 443,
+      "squid_result": "TCP_TUNNEL",
+      "target": "portal.example:443",
+      "timestamp_epoch": "1794042002.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:02.123000+00:00",
+      "url_key": null,
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 0,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 338,
+       "byte_start": 234,
+       "line": 3,
+       "raw_line": "1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html\n"
+      },
+      "hierarchy": "HIER_NONE/-",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "proxy_denied",
+      "port": null,
+      "squid_result": "TCP_DENIED",
+      "target": "https://portal.example/Other",
+      "timestamp_epoch": "1794042003.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:03.123000+00:00",
+      "url_key": "https://portal.example/Other",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 40,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 479,
+       "byte_start": 338,
+       "line": 4,
+       "raw_line": "1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.11",
+      "host_key": "portal.example.attacker.test",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example.attacker.test/Login?Token=AbC",
+      "timestamp_epoch": "1794042004.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:04.123000+00:00",
+      "url_key": "https://portal.example.attacker.test/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 60,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 599,
+       "byte_start": 479,
+       "line": 5,
+       "raw_line": "1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Forbidden",
+      "timestamp_epoch": "1794042005.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:05.123000+00:00",
+      "url_key": "https://portal.example/Forbidden",
+      "username": "-",
+      "warnings": []
+     }
+    ],
+    "input_type": "squid-native",
+    "issues": [],
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "access.log",
+     "sha256": "e916862f86e7a4b2bee2458ecd9180459985d82dd56ff7a44951dea45e29ca3b",
+     "size_bytes": 599
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "dns": [],
+   "proxy": []
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "rejected_rows": 0,
+     "source": "dns",
+     "supplied": true
+    },
+    {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "rejected_rows": 0,
+     "source": "proxy",
+     "supplied": true
+    }
+   ],
+   "findings": [
+    {
+     "code": "dns",
+     "event_count": 3,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "DNS query matches were recorded in the supplied scope. A lookup does not establish a later connection.",
+     "title": "DNS query observations"
+    },
+    {
+     "code": "full_url",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Proxy events matched complete URL keys, including preserved path/query values. They do not prove user intent, a download or execution.",
+     "title": "Full URL observations"
+    },
+    {
+     "code": "host_only",
+     "event_count": 2,
+     "event_refs": [
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "The destination host matched. The full URL path, query, scheme or port is not established by this rule.",
+     "title": "Host-only observations"
+    },
+    {
+     "code": "connect_host",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 234,
+       "byte_start": 127,
+       "event_index": 1,
+       "line": 2,
+       "path": "/evidence/proxy/events/1",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "The proxy recorded tunnel destinations. Encrypted request URLs and content are not visible.",
+     "title": "CONNECT destination observations"
+    },
+    {
+     "code": "proxy_denied",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Squid recorded a proxy-denial classification for these matching events.",
+     "title": "Explicit proxy denials"
+    },
+    {
+     "code": "http_2xx",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "Matching HTTP transactions recorded a 2xx status. Status alone does not establish a file download or compromise.",
+     "title": "HTTP 2xx recorded"
+    },
+    {
+     "code": "http_403_without_denial",
+     "event_count": 1,
+     "event_refs": [
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "references_truncated": false,
+     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit Squid denial; origin attribution needs context.",
+     "title": "HTTP 403 without explicit proxy denial"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "scope_filters",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "path": "/scope",
+       "type": "scope"
+      }
+     ],
+     "statement": "Findings apply only to the saved time/client scope. Time boundaries are inclusive.",
+     "title": "Restricted investigation scope"
+    },
+    {
+     "code": "header_policy",
+     "count": 3,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "Header observables were included by the saved scope; header claims remain unverified.",
+     "title": "Unverified message headers"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 3,
+     "eligible_occurrence_count": 2,
+     "event_count": 7,
+     "event_refs": [
+      {
+       "byte_end": 429,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/dns/events/0",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/dns/events/2",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "event_index": 3,
+       "line": 4,
+       "path": "/evidence/dns/events/3",
+       "source": "dns",
+       "type": "event"
+      },
+      {
+       "byte_end": 127,
+       "byte_start": 0,
+       "event_index": 0,
+       "line": 1,
+       "path": "/evidence/proxy/events/0",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 234,
+       "byte_start": 127,
+       "event_index": 1,
+       "line": 2,
+       "path": "/evidence/proxy/events/1",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 338,
+       "byte_start": 234,
+       "event_index": 2,
+       "line": 3,
+       "path": "/evidence/proxy/events/2",
+       "source": "proxy",
+       "type": "event"
+      },
+      {
+       "byte_end": 599,
+       "byte_start": 479,
+       "event_index": 4,
+       "line": 5,
+       "path": "/evidence/proxy/events/4",
+       "source": "proxy",
+       "type": "event"
+      }
+     ],
+     "excluded_header_count": 0,
+     "id": "76c3aa01a7c98016a4d4cafe95b6c40f859432cc73d0bae026d27c93bce3139c",
+     "kind": "url",
+     "local_state": "matched",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 4,
+     "references_truncated": false,
+     "rule_event_counts": {
+      "dns_query_exact_v1": 3,
+      "proxy_connect_host_v1": 1,
+      "proxy_host_exact_v1": 2,
+      "proxy_url_exact_v1": 1
+     },
+     "value": "https://portal.example/Login?Token=AbC"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 2,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "e5111563fc1b84f10104f1a5059ec4ca84b353a39cefeb55cf5d2f1a005d8b4a",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "example.test"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "9deef51dde3d2521c11dc98418d63d777f79595fbd84fbef2bc6582726c6af95",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "unverified.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "3bf6bb192a73711102c67ef133840a70f40af4208c1772f496b3838d1b67d10b",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 5,
+       "path": "/evidence/observables/occurrences/5",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://display.example/"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 4,
+    "dns_events": 3,
+    "dns_only_indicators": 0,
+    "matched_events": 7,
+    "matched_indicators": 1,
+    "message_notes": 0,
+    "proxy_events": 4,
+    "rejected_rows": 0
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [
+   {
+    "domain": "portal.example",
+    "event_index": 0,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 2,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "domain": "portal.example",
+    "event_index": 3,
+    "explanation": "Normalized DNS query equals the domain or URL host. URL path and port are not observable in this DNS record.",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "dns_query_exact_v1",
+    "source": "dns"
+   },
+   {
+    "event_index": 0,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_url_exact_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 1,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_connect_host_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 2,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_host_exact_v1",
+    "source": "proxy"
+   },
+   {
+    "event_index": 4,
+    "host": "portal.example",
+    "occurrence_indices": [
+     3,
+     4
+    ],
+    "rule": "proxy_host_exact_v1",
+    "source": "proxy"
+   }
+  ],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": "192.0.2.10",
+   "end": null,
+   "include_headers": true,
+   "start": "2026-01-01T00:00:00Z"
+  },
+  "summary": {
+   "match_groups": 7,
+   "matched_events": 7,
+   "rejected_rows": 0,
+   "sources": {
+    "dns": {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "matched_events": 3,
+     "rejected_rows": 0
+    },
+    "proxy": {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "matched_events": 4,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": [
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 2,
+    "match_indices": [
+     1
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794041999",
+    "timestamp_utc": "2026-11-07T08:59:59+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 0,
+    "match_indices": [
+     0
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 3,
+    "match_indices": [
+     2
+    ],
+    "source": "dns",
+    "timestamp_epoch": "1794042000.123456",
+    "timestamp_utc": "2026-11-07T09:00:00.123456+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 0,
+    "match_indices": [
+     3
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042001.123",
+    "timestamp_utc": "2026-11-07T09:00:01.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 1,
+    "match_indices": [
+     4
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042002.123",
+    "timestamp_utc": "2026-11-07T09:00:02.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 2,
+    "match_indices": [
+     5
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042003.123",
+    "timestamp_utc": "2026-11-07T09:00:03.123000+00:00"
+   },
+   {
+    "client_ip": "192.0.2.10",
+    "event_index": 4,
+    "match_indices": [
+     6
+    ],
+    "source": "proxy",
+    "timestamp_epoch": "1794042005.123",
+    "timestamp_utc": "2026-11-07T09:00:05.123000+00:00"
+   }
+  ]
+ },
+ "txt-both": {
+  "evidence": {
+   "dns": {
+    "counts": {
+     "accepted_rows": 4,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 4
+    },
+    "events": [
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 429,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 872,
+       "byte_start": 429,
+       "line": 2,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic2\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example.attacker.test\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example.attacker.test",
+      "query_key": "portal.example.attacker.test",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic2",
+      "warnings": []
+     },
+     {
+      "answers": [],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1281,
+       "byte_start": 872,
+       "line": 3,
+       "raw_line": "{\"ts\": 1794041999, \"uid\": \"Csynthetic3\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 3, \"rcode_name\": \"NXDOMAIN\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 3,
+      "rcode_name": "NXDOMAIN",
+      "rejected": false,
+      "timestamp_epoch": "1794041999",
+      "timestamp_utc": "2026-11-07T08:59:59+00:00",
+      "uid": "Csynthetic3",
+      "warnings": []
+     },
+     {
+      "answers": [
+       "203.0.113.10"
+      ],
+      "client_ip": "192.0.2.10",
+      "event_type": "dns",
+      "evidence": {
+       "byte_end": 1710,
+       "byte_start": 1281,
+       "line": 4,
+       "raw_line": "{\"ts\": 1794042000.123456, \"uid\": \"Csynthetic1\", \"id.orig_h\": \"192.0.2.10\", \"id.orig_p\": 53001, \"id.resp_h\": \"192.0.2.53\", \"id.resp_p\": 53, \"proto\": \"udp\", \"trans_id\": 1, \"query\": \"portal.example\", \"qclass\": 1, \"qclass_name\": \"C_INTERNET\", \"qtype\": 1, \"qtype_name\": \"A\", \"rcode\": 0, \"rcode_name\": \"NOERROR\", \"AA\": false, \"TC\": false, \"RD\": true, \"RA\": true, \"Z\": 0, \"answers\": [\"203.0.113.10\"], \"TTLs\": [60.0], \"rejected\": false}\n"
+      },
+      "qtype": 1,
+      "qtype_name": "A",
+      "query": "portal.example",
+      "query_key": "portal.example",
+      "rcode": 0,
+      "rcode_name": "NOERROR",
+      "rejected": false,
+      "timestamp_epoch": "1794042000.123456",
+      "timestamp_utc": "2026-11-07T09:00:00.123456+00:00",
+      "uid": "Csynthetic1",
+      "warnings": []
+     }
+    ],
+    "input_type": "zeek-dns-jsonl",
+    "issues": [],
+    "note": "DNS observations do not prove a website visit or compromise. Client IP is not a stable device identity.",
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "dns.log",
+     "sha256": "c278f560e635743692a1229de4195b3db909c8d738c889ab59d44737afe4e080",
+     "size_bytes": 1710
+    }
+   },
+   "observables": {
+    "issues": [
+     {
+      "raw": "999.0.0.1",
+      "reason": "Invalid IPv4 address",
+      "start": 134
+     }
+    ],
+    "note": "Extracted observables are not verdicts of maliciousness.",
+    "occurrences": [
+     {
+      "end": 52,
+      "host": "login.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://login.example:8443/SignIn?Token=AbC",
+      "normalized": "https://login.example:8443/SignIn?Token=AbC",
+      "policy": "normalization-v1",
+      "raw": "hxxps://LOGIN[.]example:8443/SignIn?Token=AbC",
+      "source": "message.txt",
+      "start": 7,
+      "transformations": [
+       "refang",
+       "canonicalize"
+      ]
+     },
+     {
+      "end": 79,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 2,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 66,
+      "transformations": []
+     },
+     {
+      "end": 94,
+      "host": null,
+      "kind": "ip",
+      "line": 2,
+      "match_key": "192.0.2.10",
+      "normalized": "192.0.2.10",
+      "policy": "normalization-v1",
+      "raw": "192.0.2.10",
+      "source": "message.txt",
+      "start": 84,
+      "transformations": []
+     },
+     {
+      "end": 117,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 3,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 104,
+      "transformations": []
+     },
+     {
+      "end": 215,
+      "host": null,
+      "kind": "sha256",
+      "line": 5,
+      "match_key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalized": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy": "normalization-v1",
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "source": "message.txt",
+      "start": 151,
+      "transformations": [
+       "canonicalize"
+      ]
+     }
+    ],
+    "policy": "normalization-v1",
+    "schema_version": "0.1",
+    "source_file": {
+     "name": "message.txt",
+     "sha256": "8df63357f16212770e8dd782cc6d60126fbc815322a1f4ee07433ecd54e22e8c",
+     "size_bytes": 216
+    }
+   },
+   "proxy": {
+    "counts": {
+     "accepted_rows": 5,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 5
+    },
+    "events": [
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 80,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 127,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Login?Token=AbC",
+      "timestamp_epoch": "1794042001.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:01.123000+00:00",
+      "url_key": "https://portal.example/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 4096,
+      "client_ip": "192.0.2.10",
+      "content_type": "-",
+      "elapsed_ms": 2000,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 234,
+       "byte_start": 127,
+       "line": 2,
+       "raw_line": "1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "CONNECT",
+      "observation": "tunnel_reported",
+      "port": 443,
+      "squid_result": "TCP_TUNNEL",
+      "target": "portal.example:443",
+      "timestamp_epoch": "1794042002.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:02.123000+00:00",
+      "url_key": null,
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 0,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 338,
+       "byte_start": 234,
+       "line": 3,
+       "raw_line": "1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html\n"
+      },
+      "hierarchy": "HIER_NONE/-",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "proxy_denied",
+      "port": null,
+      "squid_result": "TCP_DENIED",
+      "target": "https://portal.example/Other",
+      "timestamp_epoch": "1794042003.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:03.123000+00:00",
+      "url_key": "https://portal.example/Other",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 40,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 479,
+       "byte_start": 338,
+       "line": 4,
+       "raw_line": "1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.11",
+      "host_key": "portal.example.attacker.test",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example.attacker.test/Login?Token=AbC",
+      "timestamp_epoch": "1794042004.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:04.123000+00:00",
+      "url_key": "https://portal.example.attacker.test/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 60,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 599,
+       "byte_start": 479,
+       "line": 5,
+       "raw_line": "1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Forbidden",
+      "timestamp_epoch": "1794042005.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:05.123000+00:00",
+      "url_key": "https://portal.example/Forbidden",
+      "username": "-",
+      "warnings": []
+     }
+    ],
+    "input_type": "squid-native",
+    "issues": [],
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "access.log",
+     "sha256": "e916862f86e7a4b2bee2458ecd9180459985d82dd56ff7a44951dea45e29ca3b",
+     "size_bytes": 599
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "dns": [
+    {
+     "occurrence_index": 2,
+     "reason": "Only domain and URL-host query matching is supported"
+    },
+    {
+     "occurrence_index": 4,
+     "reason": "Only domain and URL-host query matching is supported"
+    }
+   ],
+   "proxy": [
+    {
+     "occurrence_index": 4,
+     "reason": "No supported destination key"
+    }
+   ]
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "rejected_rows": 0,
+     "source": "dns",
+     "supplied": true
+    },
+    {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "rejected_rows": 0,
+     "source": "proxy",
+     "supplied": true
+    }
+   ],
+   "findings": [
+    {
+     "code": "no_matches",
+     "event_count": 0,
+     "event_refs": [],
+     "references_truncated": false,
+     "statement": "No local events matched the extracted indicators under the supplied scope. This does not establish safety or absence of activity.",
+     "title": "No matching local events"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "message_notes",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "issue_index": 0,
+       "path": "/evidence/observables/issues/0",
+       "source": "observables",
+       "type": "issue"
+      }
+     ],
+     "statement": "Extraction or decoding notes may limit the message content available for correlation.",
+     "title": "Message extraction notes"
+    },
+    {
+     "code": "not_observable_in_logs",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "title": "Some indicator types cannot be matched in these logs"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "7986bc2eb4d5d3dce83fc6f67ac36678244b6710a2d79a8e709fe33fbac9e8d5",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://login.example:8443/SignIn?Token=AbC"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 2,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "9e92917fec58c2650f15bf53a8c340a6111fe0ca95192ada935223838b668870",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "login.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "15782fd1aa88a1167bd592e1a8233b95b63ccc40f84c361436c8efa8fff49fed",
+     "kind": "ip",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "192.0.2.10"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "1405311d2e7a7726d4f885db44deac2a80197eaac9d96688753cf8eaa6f86708",
+     "kind": "sha256",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 4,
+    "dns_events": 0,
+    "dns_only_indicators": 0,
+    "matched_events": 0,
+    "matched_indicators": 0,
+    "message_notes": 1,
+    "proxy_events": 0,
+    "rejected_rows": 0
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": null,
+   "end": null,
+   "include_headers": false,
+   "start": null
+  },
+  "summary": {
+   "match_groups": 0,
+   "matched_events": 0,
+   "rejected_rows": 0,
+   "sources": {
+    "dns": {
+     "accepted_rows": 4,
+     "filtered_events": 0,
+     "in_scope_events": 4,
+     "matched_events": 0,
+     "rejected_rows": 0
+    },
+    "proxy": {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "matched_events": 0,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": []
+ },
+ "txt-proxy-only": {
+  "evidence": {
+   "observables": {
+    "issues": [
+     {
+      "raw": "999.0.0.1",
+      "reason": "Invalid IPv4 address",
+      "start": 134
+     }
+    ],
+    "note": "Extracted observables are not verdicts of maliciousness.",
+    "occurrences": [
+     {
+      "end": 52,
+      "host": "login.example",
+      "kind": "url",
+      "line": 1,
+      "match_key": "https://login.example:8443/SignIn?Token=AbC",
+      "normalized": "https://login.example:8443/SignIn?Token=AbC",
+      "policy": "normalization-v1",
+      "raw": "hxxps://LOGIN[.]example:8443/SignIn?Token=AbC",
+      "source": "message.txt",
+      "start": 7,
+      "transformations": [
+       "refang",
+       "canonicalize"
+      ]
+     },
+     {
+      "end": 79,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 2,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 66,
+      "transformations": []
+     },
+     {
+      "end": 94,
+      "host": null,
+      "kind": "ip",
+      "line": 2,
+      "match_key": "192.0.2.10",
+      "normalized": "192.0.2.10",
+      "policy": "normalization-v1",
+      "raw": "192.0.2.10",
+      "source": "message.txt",
+      "start": 84,
+      "transformations": []
+     },
+     {
+      "end": 117,
+      "host": "login.example",
+      "kind": "domain",
+      "line": 3,
+      "match_key": "login.example",
+      "normalized": "login.example",
+      "policy": "normalization-v1",
+      "raw": "login.example",
+      "source": "message.txt",
+      "start": 104,
+      "transformations": []
+     },
+     {
+      "end": 215,
+      "host": null,
+      "kind": "sha256",
+      "line": 5,
+      "match_key": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "normalized": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "policy": "normalization-v1",
+      "raw": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+      "source": "message.txt",
+      "start": 151,
+      "transformations": [
+       "canonicalize"
+      ]
+     }
+    ],
+    "policy": "normalization-v1",
+    "schema_version": "0.1",
+    "source_file": {
+     "name": "message.txt",
+     "sha256": "8df63357f16212770e8dd782cc6d60126fbc815322a1f4ee07433ecd54e22e8c",
+     "size_bytes": 216
+    }
+   },
+   "proxy": {
+    "counts": {
+     "accepted_rows": 5,
+     "blank_lines": 0,
+     "rejected_rows": 0,
+     "total_lines": 5
+    },
+    "events": [
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 80,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 127,
+       "byte_start": 0,
+       "line": 1,
+       "raw_line": "1794042001.123 80 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example/Login?Token=AbC - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Login?Token=AbC",
+      "timestamp_epoch": "1794042001.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:01.123000+00:00",
+      "url_key": "https://portal.example/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 4096,
+      "client_ip": "192.0.2.10",
+      "content_type": "-",
+      "elapsed_ms": 2000,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 234,
+       "byte_start": 127,
+       "line": 2,
+       "raw_line": "1794042002.123 2000 192.0.2.10 TCP_TUNNEL/200 4096 CONNECT portal.example:443 - HIER_DIRECT/203.0.113.10 -\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 200,
+      "method": "CONNECT",
+      "observation": "tunnel_reported",
+      "port": 443,
+      "squid_result": "TCP_TUNNEL",
+      "target": "portal.example:443",
+      "timestamp_epoch": "1794042002.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:02.123000+00:00",
+      "url_key": null,
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 0,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 338,
+       "byte_start": 234,
+       "line": 3,
+       "raw_line": "1794042003.123 0 192.0.2.10 TCP_DENIED/403 900 GET https://portal.example/Other - HIER_NONE/- text/html\n"
+      },
+      "hierarchy": "HIER_NONE/-",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "proxy_denied",
+      "port": null,
+      "squid_result": "TCP_DENIED",
+      "target": "https://portal.example/Other",
+      "timestamp_epoch": "1794042003.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:03.123000+00:00",
+      "url_key": "https://portal.example/Other",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 1500,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 40,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 479,
+       "byte_start": 338,
+       "line": 4,
+       "raw_line": "1794042004.123 40 192.0.2.10 TCP_MISS/200 1500 GET https://portal.example.attacker.test/Login?Token=AbC - HIER_DIRECT/203.0.113.11 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.11",
+      "host_key": "portal.example.attacker.test",
+      "http_status": 200,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example.attacker.test/Login?Token=AbC",
+      "timestamp_epoch": "1794042004.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:04.123000+00:00",
+      "url_key": "https://portal.example.attacker.test/Login?Token=AbC",
+      "username": "-",
+      "warnings": []
+     },
+     {
+      "bytes": 900,
+      "client_ip": "192.0.2.10",
+      "content_type": "text/html",
+      "elapsed_ms": 60,
+      "event_type": "proxy",
+      "evidence": {
+       "byte_end": 599,
+       "byte_start": 479,
+       "line": 5,
+       "raw_line": "1794042005.123 60 192.0.2.10 TCP_MISS/403 900 GET https://portal.example/Forbidden - HIER_DIRECT/203.0.113.10 text/html\n"
+      },
+      "hierarchy": "HIER_DIRECT/203.0.113.10",
+      "host_key": "portal.example",
+      "http_status": 403,
+      "method": "GET",
+      "observation": "status_recorded",
+      "port": null,
+      "squid_result": "TCP_MISS",
+      "target": "https://portal.example/Forbidden",
+      "timestamp_epoch": "1794042005.123",
+      "timestamp_meaning": "transaction_log_time",
+      "timestamp_utc": "2026-11-07T09:00:05.123000+00:00",
+      "url_key": "https://portal.example/Forbidden",
+      "username": "-",
+      "warnings": []
+     }
+    ],
+    "input_type": "squid-native",
+    "issues": [],
+    "schema_version": "1.0",
+    "source_file": {
+     "name": "access.log",
+     "sha256": "e916862f86e7a4b2bee2458ecd9180459985d82dd56ff7a44951dea45e29ca3b",
+     "size_bytes": 599
+    }
+   }
+  },
+  "excluded_occurrences": {
+   "proxy": [
+    {
+     "occurrence_index": 4,
+     "reason": "No supported destination key"
+    }
+   ]
+  },
+  "generated_at": "<volatile>",
+  "interpretation": {
+   "basis_generated_at": "<volatile>",
+   "basis_report_id": "<volatile>",
+   "coverage": [
+    {
+     "accepted_rows": null,
+     "filtered_events": null,
+     "in_scope_events": null,
+     "rejected_rows": null,
+     "source": "dns",
+     "supplied": false
+    },
+    {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "rejected_rows": 0,
+     "source": "proxy",
+     "supplied": true
+    }
+   ],
+   "findings": [
+    {
+     "code": "no_matches",
+     "event_count": 0,
+     "event_refs": [],
+     "references_truncated": false,
+     "statement": "No local events matched the extracted indicators under the supplied scope. This does not establish safety or absence of activity.",
+     "title": "No matching local events"
+    }
+   ],
+   "gaps": [
+    {
+     "code": "missing_dns",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "path": "/evidence/dns",
+       "source": "dns",
+       "type": "source"
+      }
+     ],
+     "statement": "No DNS log was supplied. Activity in this source cannot be assessed.",
+     "title": "Missing DNS source"
+    },
+    {
+     "code": "message_notes",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "issue_index": 0,
+       "path": "/evidence/observables/issues/0",
+       "source": "observables",
+       "type": "issue"
+      }
+     ],
+     "statement": "Extraction or decoding notes may limit the message content available for correlation.",
+     "title": "Message extraction notes"
+    },
+    {
+     "code": "not_observable_in_logs",
+     "count": 1,
+     "references_truncated": false,
+     "refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "title": "Some indicator types cannot be matched in these logs"
+    }
+   ],
+   "indicators": [
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "7986bc2eb4d5d3dce83fc6f67ac36678244b6710a2d79a8e709fe33fbac9e8d5",
+     "kind": "url",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 0,
+       "path": "/evidence/observables/occurrences/0",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "https://login.example:8443/SignIn?Token=AbC"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 2,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "9e92917fec58c2650f15bf53a8c340a6111fe0ca95192ada935223838b668870",
+     "kind": "domain",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 2,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 1,
+       "path": "/evidence/observables/occurrences/1",
+       "type": "occurrence"
+      },
+      {
+       "occurrence_index": 3,
+       "path": "/evidence/observables/occurrences/3",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "login.example"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "15782fd1aa88a1167bd592e1a8233b95b63ccc40f84c361436c8efa8fff49fed",
+     "kind": "ip",
+     "local_state": "no_match_in_scope",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 2,
+       "path": "/evidence/observables/occurrences/2",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "192.0.2.10"
+    },
+    {
+     "dns_events": 0,
+     "eligible_occurrence_count": 1,
+     "event_count": 0,
+     "event_refs": [],
+     "excluded_header_count": 0,
+     "id": "1405311d2e7a7726d4f885db44deac2a80197eaac9d96688753cf8eaa6f86708",
+     "kind": "sha256",
+     "local_state": "not_observable_in_logs",
+     "occurrence_count": 1,
+     "occurrence_refs": [
+      {
+       "occurrence_index": 4,
+       "path": "/evidence/observables/occurrences/4",
+       "type": "occurrence"
+      }
+     ],
+     "occurrence_refs_truncated": false,
+     "provider_refs": [],
+     "proxy_events": 0,
+     "references_truncated": false,
+     "rule_event_counts": {},
+     "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    }
+   ],
+   "limits": {
+    "indicator_rows": 200,
+    "indicators_truncated": false,
+    "reference_samples": 50
+   },
+   "notes": [
+    "Counts describe observations and normalized indicators, not people, unique transactions or incidents.",
+    "An event may support multiple indicators and finding categories. Category counts are not additive. Duplicate log rows remain separate events.",
+    "DNS-only means no proxy match in the supplied scope; it does not establish that no connection happened.",
+    "External provider results remain separate context. Found is not a local compromise verdict; not found is not a safety verdict.",
+    "This interpretation uses the saved evidence only and does not identify a person, infer a campaign or assign an automated risk score."
+   ],
+   "policy": "evidence-interpretation-v1",
+   "provider_summary": [
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "VirusTotal",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "AbuseIPDB",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "URLhaus",
+     "requested": false,
+     "unresolved": 0
+    },
+    {
+     "found": 0,
+     "not_found": 0,
+     "provider": "ThreatFox",
+     "requested": false,
+     "unresolved": 0
+    }
+   ],
+   "schema_version": "1.0",
+   "totals": {
+    "attachment_parts_skipped": 0,
+    "distinct_indicators": 4,
+    "dns_events": 0,
+    "dns_only_indicators": 0,
+    "matched_events": 0,
+    "matched_indicators": 0,
+    "message_notes": 1,
+    "proxy_events": 0,
+    "rejected_rows": 0
+   }
+  },
+  "limitations": [
+   "Timeline order does not establish causation or identify a person or device.",
+   "DNS and proxy timestamps describe different observations; clocks may differ.",
+   "Proxy timestamps normally refer to transaction logging near completion.",
+   "Host-only and CONNECT matches do not establish a matching URL path or port.",
+   "All accepted evidence and rejected-row diagnostics are retained, including outside the selected scope.",
+   "Duplicates remain separate; no risk score or compromise verdict is generated."
+  ],
+  "matches": [],
+  "privacy": {
+   "audit_events": [],
+   "consent": null,
+   "consent_valid": false,
+   "default_mode": "local",
+   "disclosure": [],
+   "external_enrichment_enabled": false,
+   "processing_location": "Files were uploaded to and processed on this deployment server. Local analysis does not mean processing only in the browser.",
+   "requested_services": []
+  },
+  "report_id": "<volatile>",
+  "report_type": "unified-investigation",
+  "reputation": {
+   "excluded_occurrences": [],
+   "max_hashes": 3,
+   "note": "Provider detections are context for review, not a verdict. Not found does not establish safety.",
+   "policy": "existing_sha256_reports_only",
+   "requested": false,
+   "results": [],
+   "source": "VirusTotal",
+   "status": "disabled"
+  },
+  "schema_version": "1.0",
+  "scope": {
+   "boundaries": "inclusive",
+   "client_ip": null,
+   "end": null,
+   "include_headers": false,
+   "start": null
+  },
+  "summary": {
+   "match_groups": 0,
+   "matched_events": 0,
+   "rejected_rows": 0,
+   "sources": {
+    "proxy": {
+     "accepted_rows": 5,
+     "filtered_events": 0,
+     "in_scope_events": 5,
+     "matched_events": 0,
+     "rejected_rows": 0
+    }
+   }
+  },
+  "timeline": []
+ }
+}

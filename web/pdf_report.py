@@ -184,7 +184,7 @@ def render(row):
         source=item['source'];event=r['evidence'][source]['events'][item['event_index']];ev=event['evidence']
         block=[p(f"{number:02d} / {source.upper()} / {stamp(item['timestamp_utc'])}",'heading'),p(event.get('query') or event.get('target') or 'No destination'),p('Match: '+', '.join(RULES.get(r['matches'][i]['rule'],r['matches'][i]['rule']) for i in item['match_indices'])),p('Observed client IP: '+item['client_ip'],'small')]
         if source=='proxy':
-            block.append(p(f"HTTP {event['http_status']} | Squid: {event['squid_result']}",'small'))
+            block.append(p(f"HTTP {event['http_status']}"+(f" | Squid: {event['squid_result']}" if event.get('squid_result') else ''),'small'))
             block.append(p('Explicit proxy denial recorded.' if event['observation']=='proxy_denied' else 'Tunnel destination observed; encrypted URL is not visible.' if event['method']=='CONNECT' else 'HTTP transaction recorded. The status alone does not establish proxy blocking.','small'))
         else:block.append(p('DNS response: '+str(event.get('rcode_name') if event.get('rcode_name') is not None else event.get('rcode','Not supplied'))+'. A query match does not establish a later connection.','small'))
         block += [p(f"Evidence: {source} event {item['event_index']}; line {ev['line']}; byte range [{ev['byte_start']}, {ev['byte_end']}).",'small'),Spacer(1,12)]

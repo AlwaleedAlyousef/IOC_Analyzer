@@ -29,8 +29,8 @@ produces a report that states what the evidence supports and what it does not.
 
 ### Phase 1: Foundation hardening
 
-Status: implemented locally; awaiting the first CI run on GitHub and target
-smoke/acceptance with the provisioned test accounts.
+Status: done. CI passes on Linux and Windows; target smoke, isolated database
+tests and live acceptance passed on 2026-12-06.
 
 - Keep the existing test suites green on Windows and Linux.
 - Continuous integration on GitHub Actions for core, web, database and UI tests.
@@ -51,6 +51,12 @@ and open sign-up are blocked by default in the web deployment.
 
 **Done when:** existing Zeek/Squid tests, saved reports and the acceptance
 cases pass unchanged through the new interface.
+
+Status: implemented in `ioc_analyzer/sources.py`. Two evidence lanes (`dns`,
+`proxy`) define the fields shared code may rely on; adapters are validated against
+them. Reports from the full web path are byte-identical to the previous code for
+six bundled scenarios (`web/test_golden_reports.py`). Example fixtures are now kept
+byte-exact on every platform. Limitation: one source per lane in an investigation.
 
 ### Phase 3: Generic file input
 
