@@ -123,8 +123,31 @@ async def read_upload(file):
     if len(data)>10*1024*1024: raise HTTPException(413,'Each input is limited to 10 MiB')
     return data
 
+def source_formats(choices):
+    """Check log formats and mappings at submission, so a mapping that does not fit fails before queueing.
+
+    Returns only non-default choices for supplied logs; default jobs keep their previous options."""
+    import json
+    from ioc_analyzer.mapped import validate_mapping
+    from ioc_analyzer.sources import DEFAULT_FORMATS, adapter_for, parse_source
+    chosen={}
+    for lane,(input_format,mapping_text,data) in choices.items():
+        input_format=input_format or DEFAULT_FORMATS[lane]
+        adapter=adapter_for(lane,input_format)
+        mapping=None
+        if adapter.custom_mapping:
+            if not mapping_text.strip(): raise ValueError(f'Add a field mapping for the {lane} log')
+            try: mapping=json.loads(mapping_text)
+            except (json.JSONDecodeError,RecursionError) as exc: raise ValueError(f'The {lane} field mapping is not valid JSON') from None
+            mapping=validate_mapping(mapping,lane)
+        elif mapping_text.strip(): raise ValueError('A field mapping applies only to the custom mapping format')
+        if data is not None and input_format!=DEFAULT_FORMATS[lane]:
+            parse_source(lane,data,None,input_format,mapping)
+            chosen[lane]=dict(format=input_format,mapping=mapping)
+    return chosen
+
 @app.post('/api/jobs',status_code=202)
-async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form(''),abuseipdb: bool=Form(False),urlhaus: bool=Form(False),threatfox: bool=Form(False),sharing_review: str=Form(''),sharing_acknowledged: bool=Form(False)):
+async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|None=File(None),proxy: UploadFile|None=File(None),start: str=Form(''),end: str=Form(''),client: str=Form(''),reputation: bool=Form(False),reputation_selection: str=Form(''),abuseipdb: bool=Form(False),urlhaus: bool=Form(False),threatfox: bool=Form(False),dns_format: str=Form(''),proxy_format: str=Form(''),dns_mapping: str=Form(''),proxy_mapping: str=Form(''),sharing_review: str=Form(''),sharing_acknowledged: bool=Form(False)):
     user=owner(request)
     from ioc_analyzer.unified import time_bound
     import ipaddress
@@ -136,6 +159,8 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
     name=Path(message.filename or 'message.txt').name[:200]
     msg,d,p=await read_upload(message),await read_upload(dns),await read_upload(proxy)
     if msg is None or d is None and p is None: raise HTTPException(400,'Supply a message and at least one log')
+    try: formats=source_formats(dict(dns=(dns_format,dns_mapping,d),proxy=(proxy_format,proxy_mapping,p)))
+    except ValueError as exc: raise HTTPException(400,str(exc))
     selection=None
     if reputation or abuseipdb or urlhaus or threatfox:
         import json
@@ -147,6 +172,7 @@ async def create(request: Request,message: UploadFile=File(...),dns: UploadFile|
             if not selection:raise ValueError('Preview and select at least one indicator')
         except (ValueError,TypeError,RecursionError) as exc:raise HTTPException(400,str(exc))
     options=dict(start=start or None,end=end or None,client=client or None,reputation=reputation,reputation_selection=selection,abuseipdb=abuseipdb,urlhaus=urlhaus,threatfox=threatfox)
+    if formats: options['source_formats']=formats
     manifest=privacy.disclosure_plan(message_observables(msg,name),selection or [],options) if selection else []
     if any((reputation,abuseipdb,urlhaus,threatfox)) and not privacy.external_enabled():raise HTTPException(403,'External enrichment is disabled by deployment policy')
     identifier=uuid4()

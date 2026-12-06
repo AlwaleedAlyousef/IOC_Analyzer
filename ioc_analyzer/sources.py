@@ -7,7 +7,8 @@ A lane is a kind of network observation with its own meaning, not a product:
          CONNECT target.
 
 An adapter reads one input format (a log file today, a SIEM query later) into a
-source report for exactly one lane. Matching, the timeline, interpretation, PDF
+source report for one lane. Native formats serve a single lane; mapped exports
+(CSV or JSON Lines) serve either lane through a field mapping or a preset. Matching, the timeline, interpretation, PDF
 and the interface depend only on lanes and their contract fields, so a new
 source needs a new adapter and nothing else.
 
@@ -25,6 +26,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Callable
 from .investigate import match_dns
 from .investigate_proxy import match_proxy
+from .mapped import parse_mapped
 from .squid import parse_squid
 from .zeek_dns import parse_dns
 
@@ -54,10 +56,11 @@ class Lane:
 @dataclass(frozen=True)
 class Adapter:
     input_format: str
-    lane: str
+    lanes: tuple
     label: str
     default_name: str
-    parse: Callable
+    parse: Callable  # parse(data, name, lane, mapping)
+    custom_mapping: bool = False
 
 
 LANES = {
@@ -77,9 +80,56 @@ LANES = {
     }, match_proxy),
 }
 
+# Presets for common exports. Each names the column or JSON path of every
+# contract field; the effective mapping is saved in the report.
+PRESETS = {
+    'ecs-jsonl': {
+        'dns': dict(format='jsonl', timestamp_format='iso8601', fields={
+            'timestamp': '@timestamp', 'client_ip': 'source.ip', 'query': 'dns.question.name',
+            'rcode_name': 'dns.response_code'}),
+        'proxy': dict(format='jsonl', timestamp_format='iso8601', denied_values=['blocked', 'denied'], fields={
+            'timestamp': '@timestamp', 'client_ip': 'source.ip', 'url': 'url.original', 'host': 'url.domain',
+            'method': 'http.request.method', 'http_status': 'http.response.status_code', 'action': 'event.action'}),
+    },
+    # Splunk Common Information Model: Network Resolution (DNS) and Web data models.
+    'splunk-cim-csv': {
+        'dns': dict(format='csv', fields={
+            'timestamp': '_time', 'client_ip': 'src', 'query': 'query', 'rcode_name': 'reply_code'}),
+        'proxy': dict(format='csv', denied_values=['blocked'], fields={
+            'timestamp': '_time', 'client_ip': 'src', 'url': 'url', 'host': 'dest',
+            'method': 'http_method', 'http_status': 'status', 'action': 'action'}),
+    },
+}
+
+
+def _native(parser):
+    def parse(data, name, lane, mapping):
+        if mapping is not None:
+            raise ValueError('A field mapping applies only to the custom mapping format')
+        return parser(data, name)
+    return parse
+
+
+def _preset(input_format):
+    def parse(data, name, lane, mapping):
+        if mapping is not None:
+            raise ValueError('A field mapping applies only to the custom mapping format')
+        return parse_mapped(data, name, lane, PRESETS[input_format][lane], input_format)
+    return parse
+
+
+def _custom(data, name, lane, mapping):
+    if mapping is None:
+        raise ValueError('The custom format needs a field mapping')
+    return parse_mapped(data, name, lane, mapping, 'mapped')
+
+
 ADAPTERS = {adapter.input_format: adapter for adapter in (
-    Adapter('zeek-dns-jsonl', 'dns', 'Zeek DNS JSONL', 'dns.log', parse_dns),
-    Adapter('squid-native', 'proxy', 'Squid native access log', 'access.log', parse_squid),
+    Adapter('zeek-dns-jsonl', ('dns',), 'Zeek DNS JSON Lines', 'dns.log', _native(parse_dns)),
+    Adapter('squid-native', ('proxy',), 'Squid native access log', 'access.log', _native(parse_squid)),
+    Adapter('ecs-jsonl', ('dns', 'proxy'), 'ECS JSON Lines export', 'export.jsonl', _preset('ecs-jsonl')),
+    Adapter('splunk-cim-csv', ('dns', 'proxy'), 'Splunk CIM CSV export', 'export.csv', _preset('splunk-cim-csv')),
+    Adapter('mapped', ('dns', 'proxy'), 'Custom CSV or JSON Lines mapping', 'export', _custom, custom_mapping=True),
 )}
 DEFAULT_FORMATS = {'dns': 'zeek-dns-jsonl', 'proxy': 'squid-native'}
 
@@ -144,15 +194,20 @@ def validate(lane, report):
 def adapter_for(lane, input_format=None):
     input_format = input_format or DEFAULT_FORMATS.get(lane)
     adapter = ADAPTERS.get(input_format)
-    if adapter is None or adapter.lane != lane:
+    if adapter is None or lane not in adapter.lanes:
         raise ValueError(f'Unsupported {lane} input format: {input_format}')
     return adapter
 
 
-def parse_source(lane, data, name=None, input_format=None):
+def formats_for(lane):
+    """Input formats available for a lane, native format first."""
+    return [adapter for adapter in ADAPTERS.values() if lane in adapter.lanes]
+
+
+def parse_source(lane, data, name=None, input_format=None, mapping=None):
     """Read one source into a validated report for the given lane."""
     adapter = adapter_for(lane, input_format)
-    report = adapter.parse(data, name or adapter.default_name)
+    report = adapter.parse(data, name or adapter.default_name, lane, mapping)
     if report.get('input_type') != adapter.input_format:
         raise SourceContractError(f'{adapter.input_format} adapter reported input_type {report.get("input_type")}')
     return validate(lane, report)

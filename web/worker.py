@@ -47,9 +47,13 @@ def analyze(row):
     selection=options.pop('reputation_selection',None)
     abuse_enabled=options.pop('abuseipdb',False)
     services=[service for option,service in (('urlhaus','URLhaus'),('threatfox','ThreatFox')) if options.pop(option,False)]
+    formats=options.pop('source_formats',None) or {}
+    def load(lane):
+        choice=formats.get(lane) or {}
+        return parse_source(lane, bytes(row[lane]), None, choice.get('format'), choice.get('mapping'))
     report = investigate(obs,
-        parse_source('dns', bytes(row['dns'])) if row['dns'] is not None else None,
-        parse_source('proxy', bytes(row['proxy'])) if row['proxy'] is not None else None,
+        load('dns') if row['dns'] is not None else None,
+        load('proxy') if row['proxy'] is not None else None,
         **options)
     from .privacy import disclosure_plan,consent_valid,sharing_scope,blocked_result,external_enabled,audit_rows
     manifest=disclosure_plan(obs,selection or [],requested_options)

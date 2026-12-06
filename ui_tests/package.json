@@ -2,7 +2,7 @@
   "name": "ioc-analyzer-ui-checks",
   "private": true,
   "scripts": {
-    "test": "node refined_app.test.cjs && node privacy.test.cjs && node case_workflow.test.cjs && node note_tag.test.cjs && node history.test.cjs && node comparison.test.cjs && node registration.test.cjs"
+    "test": "node refined_app.test.cjs && node privacy.test.cjs && node case_workflow.test.cjs && node note_tag.test.cjs && node history.test.cjs && node comparison.test.cjs && node registration.test.cjs && node source_format.test.cjs"
   },
   "engines": {
     "node": ">=20.19"

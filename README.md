@@ -3,7 +3,9 @@
 **Evidence-first investigation of message indicators and network logs.**
 
 IOC Analyzer connects observables extracted from an email or text message to
-records in supplied Zeek DNS and Squid proxy logs. It shows what matched, where
+records in supplied DNS and proxy logs: Zeek and Squid files, or CSV/JSON Lines
+exports from a SIEM or other tool (ECS, Splunk CIM or a custom field mapping). It
+shows what matched, where
 the evidence came from, and what the records do and do not establish.
 
 A DNS lookup, a proxy request and an external reputation result have different
@@ -13,6 +15,8 @@ before drawing a conclusion.
 ## What you can do
 
 - Investigate UTF-8 text or EML messages with DNS logs, proxy logs, or both.
+- Use Zeek/Squid logs or exported ECS, Splunk CIM and custom-mapped CSV/JSON Lines
+  ([log formats and field mapping](docs/LOG_FORMATS.md)).
 - Review an explained summary, indicator evidence, UTC timeline and coverage gaps.
 - Trace findings to message occurrences, original log lines and file fingerprints.
 - Keep case titles, review states, notes and version-attributed assessments.
@@ -88,6 +92,11 @@ Create a new investigation and upload:
 | Zeek DNS JSONL | `examples/dns-synthetic.jsonl` |
 | Squid native access log | `examples/squid-synthetic.log` |
 
+The same events are also bundled as exports: `examples/dns-ecs.jsonl`,
+`examples/proxy-ecs.jsonl`, `examples/dns-splunk-cim.csv` and
+`examples/proxy-splunk-cim.csv`. Choose the matching log format in the form; the
+results are the same.
+
 Keep **Local analysis only** selected. The fixtures include a complete-URL proxy
 match, DNS observations, an explicit proxy denial, an origin HTTP error and a
 lookalike hostname that must not match. Open a finding to inspect its source record.
@@ -107,7 +116,7 @@ not run analysis again or contact providers. See [comparison semantics](web/VERS
 
 No match means no match **in the supplied scope**. Missing sources, excluded rows,
 filters and unsupported indicator types can limit what can be assessed. File hashes
-can be extracted, but these DNS/Squid destination fields do not establish local
+can be extracted, but these DNS/proxy destination fields do not establish local
 file activity. The application does not assign an automated aggregate risk score.
 
 ## Privacy and current boundaries
@@ -120,7 +129,9 @@ file activity. The application does not assign an automated aggregate risk score
 - Account ownership scopes investigations and analyst records. Organization/team
   roles, production hardening and operational backup/retention controls remain
   separate work.
-- Supported inputs are text/EML, **Zeek DNS JSONL** and **Squid native logs**.
+- Supported inputs are text/EML, **Zeek DNS JSONL**, **Squid native logs** and
+  CSV/JSON Lines exports read through a preset (ECS, Splunk CIM) or an explicit
+  field mapping. One log file per lane in an investigation.
   Attachments are skipped; the tool does not execute samples or visit listed URLs.
 - JSON/PDF preserve saved evidence. Manual analyst records remain separate and
   are not included in those evidence exports. PDF remains English; Arabic PDF and
@@ -161,7 +172,7 @@ See [lab methodology and outputs](lab/ACCEPTANCE.md).
 | Area | Implementation / reference |
 | --- | --- |
 | Local parsing and correlation | Python modules in `ioc_analyzer/` |
-| Evidence sources | Adapters and the lane contract in `ioc_analyzer/sources.py`; saved-report regression in `web/test_golden_reports.py` |
+| Evidence sources | Adapters and the lane contract in `ioc_analyzer/sources.py`; mapped exports in `ioc_analyzer/mapped.py` ([guide](docs/LOG_FORMATS.md)); saved-report regression in `web/test_golden_reports.py` |
 | Application and persistence | FastAPI web + worker, PostgreSQL JSONB; `web/`, `compose.yaml` |
 | Interface and checks | HTML/CSS/JavaScript; local fonts; `ui_tests/` |
 | Analyst workflow | [Case records](web/ANALYST_WORKFLOW.md), [history](web/CASE_HISTORY.md), [version comparison](web/VERSION_COMPARISON.md) |
@@ -169,6 +180,6 @@ See [lab methodology and outputs](lab/ACCEPTANCE.md).
 | Planned work | [Roadmap](ROADMAP.md) |
 
 The project stays focused on one question: did anything in the supplied evidence
-contact what a suspicious message contains. Generic file input and a first SIEM
-connector are planned in the [roadmap](ROADMAP.md); they are not capabilities of
-this release.
+contact what a suspicious message contains. A first SIEM connector (Splunk) is
+planned in the [roadmap](ROADMAP.md); it is not a capability of this release.
+Until then, SIEM evidence is supplied as an exported file.

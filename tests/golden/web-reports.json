@@ -612,7 +612,7 @@
       }
      ],
      "references_truncated": false,
-     "statement": "Squid recorded a proxy-denial classification for these matching events.",
+     "statement": "The proxy log recorded a proxy-denial classification for these matching events.",
      "title": "Explicit proxy denials"
     },
     {
@@ -648,7 +648,7 @@
       }
      ],
      "references_truncated": false,
-     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit Squid denial; origin attribution needs context.",
+     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit proxy denial; origin attribution needs context.",
      "title": "HTTP 403 without explicit proxy denial"
     }
    ],
@@ -1519,7 +1519,7 @@
        "type": "occurrence"
       }
      ],
-     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "statement": "File hashes are not observable in the supplied DNS/proxy destination fields. External file context does not establish local file activity.",
      "title": "Some indicator types cannot be matched in these logs"
     }
    ],
@@ -2080,7 +2080,7 @@
        "type": "occurrence"
       }
      ],
-     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "statement": "File hashes are not observable in the supplied DNS/proxy destination fields. External file context does not establish local file activity.",
      "title": "Some indicator types cannot be matched in these logs"
     }
    ],
@@ -3044,7 +3044,7 @@
       }
      ],
      "references_truncated": false,
-     "statement": "Squid recorded a proxy-denial classification for these matching events.",
+     "statement": "The proxy log recorded a proxy-denial classification for these matching events.",
      "title": "Explicit proxy denials"
     },
     {
@@ -3080,7 +3080,7 @@
       }
      ],
      "references_truncated": false,
-     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit Squid denial; origin attribution needs context.",
+     "statement": "A 403 status was logged without a proxy-denial classification. This differs from an explicit proxy denial; origin attribution needs context.",
      "title": "HTTP 403 without explicit proxy denial"
     }
    ],
@@ -3998,7 +3998,7 @@
        "type": "occurrence"
       }
      ],
-     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "statement": "File hashes are not observable in the supplied DNS/proxy destination fields. External file context does not establish local file activity.",
      "title": "Some indicator types cannot be matched in these logs"
     }
    ],
@@ -4549,7 +4549,7 @@
        "type": "occurrence"
       }
      ],
-     "statement": "File hashes are not observable in the supplied DNS/Squid destination fields. External file context does not establish local file activity.",
+     "statement": "File hashes are not observable in the supplied DNS/proxy destination fields. External file context does not establish local file activity.",
      "title": "Some indicator types cannot be matched in these logs"
     }
    ],

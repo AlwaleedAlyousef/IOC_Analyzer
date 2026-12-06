@@ -12,19 +12,27 @@ PROXY = (EXAMPLES / 'squid-synthetic.log').read_bytes()
 
 
 class AdapterRegistryTests(unittest.TestCase):
-    def test_every_adapter_targets_a_known_lane_and_round_trips(self):
-        samples = {'dns': DNS, 'proxy': PROXY}
+    def test_every_adapter_targets_known_lanes_and_round_trips(self):
+        samples = {('zeek-dns-jsonl', 'dns'): DNS, ('squid-native', 'proxy'): PROXY,
+                   ('ecs-jsonl', 'dns'): (EXAMPLES / 'dns-ecs.jsonl').read_bytes(),
+                   ('ecs-jsonl', 'proxy'): (EXAMPLES / 'proxy-ecs.jsonl').read_bytes(),
+                   ('splunk-cim-csv', 'dns'): (EXAMPLES / 'dns-splunk-cim.csv').read_bytes(),
+                   ('splunk-cim-csv', 'proxy'): (EXAMPLES / 'proxy-splunk-cim.csv').read_bytes()}
         for adapter in sources.ADAPTERS.values():
-            with self.subTest(adapter=adapter.input_format):
-                self.assertIn(adapter.lane, sources.LANES)
-                report = sources.parse_source(adapter.lane, samples[adapter.lane], input_format=adapter.input_format)
-                self.assertEqual(report['input_type'], adapter.input_format)
-                self.assertEqual(report['source_file']['name'], adapter.default_name)
-                self.assertTrue(report['events'])
+            for lane in adapter.lanes:
+                self.assertIn(lane, sources.LANES)
+                if adapter.custom_mapping:
+                    continue
+                with self.subTest(adapter=adapter.input_format, lane=lane):
+                    report = sources.parse_source(lane, samples[adapter.input_format, lane], input_format=adapter.input_format)
+                    self.assertEqual(report['input_type'], adapter.input_format)
+                    self.assertEqual(report['source_file']['name'], adapter.default_name)
+                    self.assertTrue(report['events'])
+                    self.assertFalse(report['issues'])
 
     def test_every_lane_has_a_default_adapter(self):
         for lane in sources.LANES:
-            self.assertEqual(sources.adapter_for(lane).lane, lane)
+            self.assertIn(lane, sources.adapter_for(lane).lanes)
 
     def test_format_must_belong_to_the_lane(self):
         with self.assertRaisesRegex(ValueError, 'Unsupported dns input format'):

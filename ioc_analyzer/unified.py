@@ -10,7 +10,7 @@ from uuid import uuid4
 from .core import extract
 from .email_input import extract_eml
 from .investigate import read_limited
-from .sources import LANES, parse_source, validate
+from .sources import LANES, formats_for, parse_source, validate
 
 
 def time_bound(value):
@@ -90,6 +90,9 @@ def main(argv=None):
     parser.add_argument('--end')
     parser.add_argument('--client')
     parser.add_argument('--include-headers', action='store_true')
+    for lane in ('dns', 'proxy'):
+        parser.add_argument(f'--{lane}-format', help='Input format: ' + ', '.join(a.input_format for a in formats_for(lane)))
+        parser.add_argument(f'--{lane}-mapping', type=Path, help='JSON field mapping file for the mapped format')
     args = parser.parse_args(argv)
     try:
         if args.output.resolve() in {p.resolve() for p in (args.input,args.dns,args.proxy) if p}:
@@ -97,8 +100,13 @@ def main(argv=None):
         data = read_limited(args.input)
         obs = extract_eml(data,args.input.name) if args.input.suffix.lower()=='.eml' else extract(data.decode('utf-8-sig'),args.input.name)
         obs['source_file'] = dict(name=args.input.name, sha256=hashlib.sha256(data).hexdigest(), size_bytes=len(data))
-        report = investigate(obs, parse_source('dns',read_limited(args.dns),args.dns.name) if args.dns else None,
-            parse_source('proxy',read_limited(args.proxy),args.proxy.name) if args.proxy else None,
+        def load(lane):
+            path, mapping = getattr(args, lane), getattr(args, lane + '_mapping')
+            if path is None:
+                return None
+            mapping = json.loads(mapping.read_text(encoding='utf-8')) if mapping else None
+            return parse_source(lane, read_limited(path), path.name, getattr(args, lane + '_format'), mapping)
+        report = investigate(obs, load('dns'), load('proxy'),
             args.start,args.end,args.client,args.include_headers)
         from .interpretation import build
         report['interpretation']=build(report)

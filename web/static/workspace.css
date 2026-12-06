@@ -59,3 +59,4 @@ html[lang=ar] body{font-family:'IBM Plex Sans Arabic',sans-serif;font-size:17px;
 #comparison-content .comparison-full-versions{display:flex;gap:16px;margin-block-start:24px}#comparison-content .pagination p{margin:0}
 #comparison-error{border-inline-start:3px solid var(--accent);padding-inline-start:12px}
 @media(max-width:700px){.comparison-versions{grid-template-columns:1fr}.comparison-heading{flex-wrap:wrap}}
+.format-grid{margin-block-start:16px}.mapping-field{grid-column:1/-1}.mapping-field textarea{inline-size:100%;font-family:'IBM Plex Mono',monospace;font-size:13px;line-height:1.6;resize:vertical;padding:10px 12px;border:1px solid var(--control);border-radius:6px;background:var(--surface);color:var(--text)}
