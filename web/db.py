@@ -21,7 +21,10 @@ def initialize():
             message bytea NOT NULL, message_name text NOT NULL,
             dns bytea, proxy bytea, options jsonb NOT NULL,
             report jsonb, error text);
-        CREATE INDEX IF NOT EXISTS jobs_owner_created ON jobs(owner,created DESC);''')
+        CREATE INDEX IF NOT EXISTS jobs_owner_created ON jobs(owner,created DESC);
+        CREATE TABLE IF NOT EXISTS auth_failures (
+            key_hash text NOT NULL, attempted_at timestamptz NOT NULL DEFAULT now());
+        CREATE INDEX IF NOT EXISTS auth_failures_key_time ON auth_failures(key_hash,attempted_at);''')
 
         db.execute('ALTER TABLE jobs ADD COLUMN IF NOT EXISTS parent_id uuid REFERENCES jobs(id)')
 

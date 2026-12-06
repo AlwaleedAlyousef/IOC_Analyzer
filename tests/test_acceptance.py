@@ -4,6 +4,7 @@ import copy
 import hashlib
 import io
 import json
+import secrets
 import tempfile
 import unittest
 from pathlib import Path
@@ -44,10 +45,14 @@ def make_lab(root):
     return files,reference
 
 
+def fake_account(prefix):
+    return prefix+'-'+uuid4().hex,secrets.token_urlsafe(32)
+
+
 class FakeClient:
     def __init__(self,fail_upload=None):self.jobs={};self.registered=None;self.logged_out=False;self.fail_upload=fail_upload;self.uploads=0
     def json(self,path,data=None):
-        if path=='/api/auth/register':self.registered=data;return {'username':data['username']}
+        if path=='/api/auth/login':self.registered=data;return {'username':data['username']}
         if path=='/api/privacy':return {'external_enrichment_enabled':True,'default_mode':'local'}
         if path=='/api/logout':self.logged_out=True;return {'ok':True}
         identifier=path.split('/')[3]
@@ -93,7 +98,7 @@ class AcceptanceTests(unittest.TestCase):
             root=Path(directory);lab=root/'lab';make_lab(lab)
             (lab/'message.txt').write_bytes(b'changed')
             client=FakeClient()
-            with self.assertRaisesRegex(ValueError,'differ'):run(lab,root/'output',client=client)
+            with self.assertRaisesRegex(ValueError,'differ'):run(lab,root/'output',client=client,account=fake_account)
             self.assertIsNone(client.registered)
             self.assertFalse((root/'output').exists())
 
@@ -107,19 +112,19 @@ class AcceptanceTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             lab=Path(directory)/'lab';make_lab(lab)
             before=(lab/'dns.log').read_bytes()
-            with self.assertRaises(ValueError):run(lab,lab/'output',client=FakeClient())
+            with self.assertRaises(ValueError):run(lab,lab/'output',client=FakeClient(),account=fake_account)
             self.assertEqual((lab/'dns.log').read_bytes(),before)
 
     def test_existing_output_is_not_overwritten(self):
         with tempfile.TemporaryDirectory() as directory:
             root=Path(directory);lab=root/'lab';make_lab(lab);out=root/'out';out.mkdir();(out/'keep.txt').write_text('keep')
-            with self.assertRaises(FileExistsError):run(lab,out,client=FakeClient())
+            with self.assertRaises(FileExistsError):run(lab,out,client=FakeClient(),account=fake_account)
             self.assertEqual((out/'keep.txt').read_text(),'keep')
 
     def test_full_runner_writes_receipts_without_authentication_secrets(self):
         with tempfile.TemporaryDirectory() as directory,contextlib.redirect_stdout(io.StringIO()):
             root=Path(directory);lab=root/'lab';make_lab(lab);out=root/'output';client=FakeClient()
-            receipt=run(lab,out,client=client)
+            receipt=run(lab,out,client=client,account=fake_account)
             self.assertTrue(receipt['passed'],receipt)
             self.assertEqual(client.uploads,7);self.assertTrue(client.logged_out)
             self.assertTrue((out/'mime-envelope/message.eml').exists())
@@ -130,7 +135,7 @@ class AcceptanceTests(unittest.TestCase):
     def test_runner_failure_preserves_diagnostics_and_logs_out(self):
         with tempfile.TemporaryDirectory() as directory,contextlib.redirect_stdout(io.StringIO()):
             root=Path(directory);lab=root/'lab';make_lab(lab);client=FakeClient(fail_upload=2)
-            result=run(lab,root/'output',client=client)
+            result=run(lab,root/'output',client=client,account=fake_account)
             self.assertFalse(result['passed']);self.assertFalse(result['completed']);self.assertTrue(client.logged_out)
             self.assertEqual(len(result['results']),1)
             self.assertTrue((root/'output/acceptance.json').exists())

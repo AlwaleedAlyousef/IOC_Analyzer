@@ -12,6 +12,7 @@ from uuid import UUID,uuid4
 
 from lab.acceptance import cases,evaluate,source_hashes
 from lab.verify import verify
+from web.provision import create_test_account
 
 BASE='http://127.0.0.1:8000'
 MAX_INPUT=10*1024*1024
@@ -103,7 +104,7 @@ def case_notes(result,report,description):
     return '\n'.join(lines)+'\n'
 
 
-def run(directory,output,timeout=120,client=None):
+def run(directory,output,timeout=120,client=None,account=None):
     directory=directory.resolve();output=output.resolve()
     if output==directory or output.is_relative_to(directory) or directory.is_relative_to(output):raise ValueError('Verification output and original lab evidence must be separate sibling directories')
     files,reference,provenance=load_lab(directory)
@@ -113,8 +114,9 @@ def run(directory,output,timeout=120,client=None):
         external_enrichment_requested=False,results=[],note='Live sensor evidence plus explicitly edited copies. No malware, real-user click attribution or detection benchmark.')
     client=client or Client();signed_in=False
     try:
-        username='acceptance-'+uuid4().hex
-        client.json('/api/auth/register',{'username':username,'password':secrets.token_urlsafe(32)})
+        # Accounts are created by the administrator command, so acceptance works with closed registration.
+        username,password=(account or create_test_account)('acceptance')
+        client.json('/api/auth/login',{'username':username,'password':password})
         signed_in=True
         receipt['test_account']=username
         receipt['deployment_policy']=client.json('/api/privacy')

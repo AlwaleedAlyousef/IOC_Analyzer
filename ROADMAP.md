@@ -29,6 +29,9 @@ produces a report that states what the evidence supports and what it does not.
 
 ### Phase 1: Foundation hardening
 
+Status: implemented locally; awaiting the first CI run on GitHub and target
+smoke/acceptance with the provisioned test accounts.
+
 - Keep the existing test suites green on Windows and Linux.
 - Continuous integration on GitHub Actions for core, web, database and UI tests.
 - Login attempt limiting.

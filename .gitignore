@@ -24,3 +24,6 @@ reports/
 
 # repository-presentation-update-2026-11
 /REPOSITORY_PRESENTATION_UPDATE/
+
+# Local UI test dependencies
+ui_tests/node_modules/

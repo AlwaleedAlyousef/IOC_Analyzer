@@ -61,6 +61,9 @@ scripts; the application runs in containers.
    ```
 
 3. Open **http://localhost:8000**, create an account and start an investigation.
+   Only the first account can be created in the page by default; add further
+   accounts with `docker compose exec web python -m web.users create <username>`
+   or change `IOC_REGISTRATION` ([accounts and sign-in](web/README.md#accounts-and-sign-in-protection)).
 
 The helper builds the web/worker services, starts PostgreSQL and saves the local
 database configuration in `.env`. It preserves an existing supported database
@@ -144,8 +147,12 @@ live Zeek/Squid validation and seven derived web scenarios are available through
 powershell -ExecutionPolicy Bypass -File scripts/test-investigation.ps1
 ```
 
+GitHub Actions runs the core, web, database and interface suites on every push
+and pull request, on Linux and Windows (`.github/workflows/tests.yml`).
+
 Tests cover matching boundaries, malformed/duplicate rows, ownership, privacy,
-queue recovery, analyst history and saved-version comparison. These checks do not
+sign-in limiting, registration policy, queue recovery, analyst history and
+saved-version comparison. These checks do not
 measure real-world detection accuracy or establish production security.
 See [lab methodology and outputs](lab/ACCEPTANCE.md).
 

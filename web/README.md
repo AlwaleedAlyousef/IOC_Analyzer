@@ -15,13 +15,44 @@ Create a username and password (12+ characters). Upload a text/EML message plus
 DNS JSONL and/or Squid logs. Refresh the history after submitting; open a completed
 job to inspect or download its saved JSON. Every submission is a separate job.
 
+## Accounts and sign-in protection
+
+`IOC_REGISTRATION` in `.env` controls who can create an account in the web page:
+
+| Value | Behavior |
+| --- | --- |
+| `first-user` (default) | Only the first account can be created. Registration closes once any account exists. |
+| `closed` | No one can register in the web page. |
+| `open` | Anyone who can reach the page can register. |
+
+An unknown value is treated as `closed`. Restart with `scripts/start.ps1` after
+changing it. When registration is closed the page hides "Create an account".
+An administrator adds accounts from the project root:
+
+```powershell
+docker compose exec web python -m web.users create <username>
+```
+
+The password is prompted twice and is not echoed.
+
+Failed sign-in attempts are limited within a 15-minute window: 5 per account
+(including accounts that do not exist) and 30 per client address. Further
+attempts receive HTTP 429 with `Retry-After`, even with the correct password,
+until the window passes. A successful sign-in clears that account's failures.
+The client address is the one the server sees: behind a reverse proxy, users can
+share one address and the per-client limit then applies to all of them together.
+Forwarded-address headers are ignored because clients can forge them. Anyone who
+knows a username can deliberately trigger its 15-minute lock; this is the usual
+trade-off of per-account limits.
+
 Run the end-to-end owner-isolation check:
 
 ```powershell
 python web/smoke.py
 ```
 
-The test creates two accounts and a small investigation in the database. Keep the
+The test creates two accounts with the administrator command and a small
+investigation in the database, so it works with closed registration. Keep the
 service running while it executes. Expected output starts with PASS. For failures:
 
 ```powershell
@@ -41,7 +72,7 @@ stores reports, while input bytes remain in the job row. No user can submit an o
 
 The queue now commits a visible processing state and holds a session advisory
 lock during analysis. See RELIABILITY.md for crash recovery, bounded retries and
-isolated integration checks. Quotas, login rate limiting, HTTPS, a migration
+isolated integration checks. Quotas, HTTPS, a migration
 framework, RLS, backup tooling and account password recovery remain pending. Keep this service local. Raw evidence can contain sensitive data.
 
 The workspace provides a timeline, source evidence tabs, linked reanalysis and saved-report PDF export. The end-to-end smoke test must pass on
